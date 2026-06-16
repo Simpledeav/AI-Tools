@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% set current_page = 'forex_sentiment' %}
+
+{% block title %}Forex Sentiment — AI Tools Suite{% endblock %}
+{% block page_title %}Forex Sentiment{% endblock %}
+
+{% block content %}
+<div style="background-color: var(--bg-primary); min-height: calc(100vh - 4rem);">
+    <div class="max-w-7xl mx-auto p-4 md:p-6 space-y-4">
+
+        <!-- ─── INPUT PANEL ──────────────────────────────────────── -->
+        <div class="rounded-xl border p-4 md:p-5" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+
+            <!-- Pair Selection: Clickable Chips -->
+            <div class="mb-4">
+                <label class="form-label mb-2">Currency Pairs <span style="color:#ef4444">*</span></label>
+                <div class="flex flex-wrap gap-2" id="pair-chips">
+                    {% for pair in ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD', 'GBPJPY', 'EURJPY'] %}
+                    <button type="button" class="pair-chip px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border"
+                            data-pair="{{ pair }}"
+                            style="color: var(--text-muted); border-color: var(--border-primary); background-color: transparent;">
+                        {{ pair[:3] }}/{{ pair[3:] }}
+                    </button>
+                    {% endfor %}
+                </div>
+                <p class="text-xs mt-1" id="pair-count" style="color: var(--text-dim);">Select pairs above (max 5)</p>
+            </div>
+
+            <!-- Timeframe -->
+            <div class="mb-4">
+                <label class="form-label mb-2">Timeframe</label>
+                <div class="flex gap-2" id="timeframe-selector">
+                    {% for tf in ['1H', '4H', 'Daily', 'Weekly'] %}
+                    <button type="button" class="tf-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border
+                           {% if tf == 'Daily' %}bg-primary-500/10 text-primary-400 border-primary-500/30{% else %}{% endif %}"
+                            data-tf="{{ tf }}"
+                            style="{% if tf != 'Daily' %}color: var(--text-muted); border-color: var(--border-primary);{% endif %}">
+                        {{ tf }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Analysis Mode -->
+            <div class="mb-4">
+                <label class="form-label mb-2">Analysis Mode</label>
+                <div class="flex gap-2" id="mode-selector">
+                    {% for mode, label in [('Sentiment Only', 'Sentiment Only'), ('Trade Signal', 'Trade Signal'), ('Full Analysis', 'Full Analysis')] %}
+                    <button type="button" class="mode-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border
+                           {% if mode == 'Full Analysis' %}bg-primary-500/10 text-primary-400 border-primary-500/30{% endif %}"
+                            data-mode="{{ mode }}"
+                            style="{% if mode != 'Full Analysis' %}color: var(--text-muted); border-color: var(--border-primary);{% endif %}">
+                        {{ label }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Collapsible Context Textareas -->
+            <div class="space-y-3">
+                <details class="rounded-lg border" style="border-color: var(--border-primary);">
+                    <summary class="px-4 py-2.5 text-sm font-medium cursor-pointer" style="color: var(--text-secondary);">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Add Market Context
+                        </span>
+                    </summary>
+                    <div class="px-4 pb-4 space-y-3">
+                        <div>
+                            <label class="text-xs font-medium" style="color: var(--text-dim);">Market News & Events</label>
+                            <textarea name="market_context" rows="3"
+                                      placeholder="Paste recent news headlines, market events, or your analysis of current conditions..."
+                                      class="w-full input-field rounded-lg px-3 py-2 text-sm mt-1 resize-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium" style="color: var(--text-dim);">Economic Events</label>
+                            <textarea name="economic_events" rows="2"
+                                      placeholder="Upcoming: NFP, CPI, FOMC, central bank meetings..."
+                                      class="w-full input-field rounded-lg px-3 py-2 text-sm mt-1 resize-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium" style="color: var(--text-dim);">Price Levels (optional)</label>
+                            <input type="text" name="current_price_levels"
+                                   placeholder="e.g., EURUSD at 1.0850, S&R levels..."
+                                   class="w-full input-field rounded-lg px-3 py-2 text-sm mt-1">
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium" style="color: var(--text-dim);">Trader Positioning (optional)</label>
+                            <input type="text" name="trader_positioning"
+                                   placeholder="e.g., 65% long EURUSD, COT data..."
+                                   class="w-full input-field rounded-lg px-3 py-2 text-sm mt-1">
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Analyze Button -->
+            <div class="mt-4">
+                <button id="analyze-btn"
+                        class="w-full md:w-auto px-8 py-3 rounded-xl text-sm font-semibold text-white transition-all duration-200
+                               bg-primary-500 hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled>
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                        Generate Sentiment Analysis
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ─── ERROR CONTAINER ────────────────────────────────── -->
+        <div id="error-container" class="hidden"></div>
+
+        <!-- ─── LOADING STATE ───────────────────────────────────── -->
+        <div id="loading-state" class="hidden">
+            <div class="rounded-xl border p-8" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                <div class="text-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-2 border-primary-400 border-t-transparent mx-auto"></div>
+                    <p class="mt-4 text-sm font-medium" style="color: var(--text-muted);">Analyzing market sentiment...</p>
+                    <p class="mt-1 text-xs" style="color: var(--text-dim);">Processing currency pairs</p>
+                    <div class="mt-6 w-64 mx-auto h-1.5 rounded-full overflow-hidden" style="background-color: var(--skeleton-bg);">
+                        <div class="h-full rounded-full progress-bar-animated" style="width:60%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── RESULTS CONTAINER ───────────────────────────────── -->
+        <div id="results-container" class="hidden space-y-4">
+
+            <!-- Analysis Time -->
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-semibold" style="color: var(--text-primary);">Sentiment Analysis</h2>
+                <span class="text-xs" id="analysis-timestamp" style="color: var(--text-dim);"></span>
+            </div>
+
+            <!-- ROW 1: Market Pulse Bar -->
+            <div id="market-pulse-bar" class="rounded-xl border p-4"
+                 style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                <div class="flex flex-wrap items-center gap-4">
+                    <div>
+                        <span class="text-xs" style="color: var(--text-dim);">Risk Sentiment</span>
+                        <span id="risk-sentiment-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ml-2"></span>
+                    </div>
+                    <div class="w-px h-6" style="background-color: var(--border-primary);"></div>
+                    <div>
+                        <span class="text-xs" style="color: var(--text-dim);">USD Strength</span>
+                        <span id="usd-strength-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ml-2"></span>
+                    </div>
+                    <div class="w-px h-6" style="background-color: var(--border-primary);"></div>
+                    <div class="flex-1">
+                        <span class="text-xs" style="color: var(--text-dim);">Key Themes</span>
+                        <div id="key-themes-chips" class="inline-flex flex-wrap gap-1.5 ml-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2: Market Overview -->
+            <div class="rounded-xl border p-4 text-sm leading-relaxed"
+                 style="background-color: var(--bg-card); border-color: var(--border-primary); color: var(--text-secondary);">
+                <span id="market-overview-text"></span>
+            </div>
+
+            <!-- ROW 3: Pair Sentiment Cards -->
+            <div id="pair-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+            <!-- ROW 4: Trade of the Week -->
+            <div id="trade-week-section" class="hidden rounded-xl border overflow-hidden"
+                 style="border-color: rgba(74,222,128,0.3);">
+                <div class="px-5 py-3 flex items-center justify-between"
+                     style="background-color: rgba(74,222,128,0.05); border-bottom: 1px solid rgba(74,222,128,0.2);">
+                    <h3 class="text-sm font-semibold flex items-center gap-2" style="color: #4ade80;">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                        Trade of the Week
+                    </h3>
+                </div>
+                <div class="p-5" style="background-color: var(--bg-card);">
+                    <div id="trade-week-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- Risk Warning -->
+            <div class="rounded-xl border p-4 text-xs leading-relaxed"
+                 style="background-color: rgba(251,191,36,0.03); border-color: rgba(251,191,36,0.15); color: var(--text-dim);">
+                <div class="flex items-start gap-2">
+                    <span>⚠️</span>
+                    <span id="risk-warning-text"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // ─── State ──────────────────────────────────────────────────────
+    let selectedPairs = [];
+    const MAX_PAIRS = 5;
+
+    // ─── Pair Chips ─────────────────────────────────────────────────
+    $('.pair-chip').on('click', function() {
+        const pair = $(this).data('pair');
+        const isSelected = $(this).hasClass('selected');
+
+        if (isSelected) {
+            $(this).removeClass('selected');
+            $(this).css({ 'background-color': 'transparent', 'color': '', 'border-color': '' });
+            selectedPairs = selectedPairs.filter(p => p !== pair);
+        } else {
+            if (selectedPairs.length >= MAX_PAIRS) {
+                showToast('Maximum 5 pairs allowed', 'warning');
+                return;
+            }
+            $(this).addClass('selected');
+            $(this).css({ 'background-color': 'rgba(74,222,128,0.1)', 'color': '#4ade80', 'border-color': 'rgba(74,222,128,0.3)' });
+            selectedPairs.push(pair);
+        }
+
+        $('#pair-count').text(selectedPairs.length > 0
+            ? `${selectedPairs.length} pair${selectedPairs.length > 1 ? 's' : ''} selected`
+            : 'Select pairs above (max 5)');
+        $('#analyze-btn').prop('disabled', selectedPairs.length === 0);
+    });
+
+    // ─── Timeframe Selector ─────────────────────────────────────────
+    $('.tf-btn').on('click', function() {
+        $('.tf-btn').removeClass('active').css({ 'background-color': '', 'color': '', 'border-color': '' });
+        $(this).addClass('active').css({ 'background-color': 'rgba(74,222,128,0.1)', 'color': '#4ade80', 'border-color': 'rgba(74,222,128,0.3)' });
+    });
+
+    // ─── Mode Selector ─────────────────────────────────────────────
+    $('.mode-btn').on('click', function() {
+        $('.mode-btn').removeClass('active').css({ 'background-color': '', 'color': '', 'border-color': '' });
+        $(this).addClass('active').css({ 'background-color': 'rgba(74,222,128,0.1)', 'color': '#4ade80', 'border-color': 'rgba(74,222,128,0.3)' });
+    });
+
+    // ─── Analyze ────────────────────────────────────────────────────
+    $('#analyze-btn').on('click', function() {
+        if (selectedPairs.length === 0) {
+            showToast('Select at least one currency pair', 'error');
+            return;
+        }
+
+        const btn = $(this);
+        const formData = {
+            pairs: selectedPairs,
+            timeframe: $('.tf-btn.active').data('tf') || 'Daily',
+            analysis_mode: $('.mode-btn.active').data('mode') || 'Full Analysis',
+            market_context: $('textarea[name="market_context"]').val(),
+            economic_events: $('textarea[name="economic_events"]').val(),
+            current_price_levels: $('input[name="current_price_levels"]').val(),
+            trader_positioning: $('input[name="trader_positioning"]').val()
+        };
+
+        // Show loading
+        $('#results-container').addClass('hidden');
+        $('#error-container').addClass('hidden');
+        $('#loading-state').removeClass('hidden');
+
+        btn.prop('disabled', true);
+        btn.find('span').html('<div class="loading-spinner"></div> Analyzing...');
+
+        $.ajax({
+            url: '/forex-sentiment/analyze',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            timeout: 60000,
+            success: function(response) {
+                $('#loading-state').addClass('hidden');
+                btn.prop('disabled', false);
+                btn.find('span').html(`
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                    </svg>
+                    Generate Sentiment Analysis
+                `);
+
+                if (response.success) {
+                    renderResults(response);
+                } else {
+                    showError('error-container', response.error || 'Analysis failed');
+                    $('#error-container').removeClass('hidden');
+                }
+            },
+            error: function(xhr) {
+                $('#loading-state').addClass('hidden');
+                btn.prop('disabled', false);
+                btn.find('span').html(`
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                    </svg>
+                    Generate Sentiment Analysis
+                `);
+
+                let msg = 'Network error. Please try again.';
+                try { const r = xhr.responseJSON; if (r?.error) msg = r.error; } catch(e) {}
+                showError('error-container', msg);
+                $('#error-container').removeClass('hidden');
+            }
+        });
+    });
+
+    // ─── Render Results ─────────────────────────────────────────────
+    function renderResults(r) {
+        $('#results-container').removeClass('hidden');
+        $('#analysis-timestamp').text(r.analysis_timestamp || '');
+
+        // Market Pulse Bar
+        const riskColors = {
+            'Risk On': { bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.3)', text: '#4ade80', icon: '📈' },
+            'Risk Off': { bg: 'rgba(239,68,68,0.15)', border: 'rgba(239,68,68,0.3)', text: '#ef4444', icon: '📉' },
+            'Neutral': { bg: 'rgba(251,191,36,0.15)', border: 'rgba(251,191,36,0.3)', text: '#fbbf24', icon: '➡️' }
+        };
+        const rc = riskColors[r.risk_sentiment] || riskColors['Neutral'];
+        $('#risk-sentiment-badge').html(`${rc.icon} ${r.risk_sentiment}`)
+            .css({ 'background-color': rc.bg, 'color': rc.text, 'border': `1px solid ${rc.border}` });
+
+        const usdColors = { 'Strong': '#4ade80', 'Moderate': '#fbbf24', 'Weak': '#ef4444' };
+        const usdC = usdColors[r.usd_strength] || '#fbbf24';
+        const usdIcon = r.usd_strength === 'Strong' ? '💪' : r.usd_strength === 'Weak' ? '😰' : '➡️';
+        $('#usd-strength-badge').html(`${usdIcon} ${r.usd_strength}`)
+            .css({ 'background-color': `${usdC}15`, 'color': usdC, 'border': `1px solid ${usdC}30` });
+
+        // Key Themes
+        let themesHtml = '';
+        (r.key_themes || []).forEach(function(theme) {
+            themesHtml += `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium"
+                              style="background-color: rgba(74,222,128,0.08); color: #4ade80; border: 1px solid rgba(74,222,128,0.15);">${theme}</span>`;
+        });
+        $('#key-themes-chips').html(themesHtml);
+
+        // Market Overview
+        $('#market-overview-text').text(r.market_overview || '');
+
+        // Pair Cards
+        let cardsHtml = '';
+        (r.pairs || []).forEach(function(pair) {
+            const sentColors = {
+                'Bullish': { bg: 'rgba(74,222,128,0.1)', text: '#4ade80', border: 'rgba(74,222,128,0.3)' },
+                'Slightly Bullish': { bg: 'rgba(74,222,128,0.08)', text: '#86efac', border: 'rgba(74,222,128,0.2)' },
+                'Neutral': { bg: 'rgba(251,191,36,0.1)', text: '#fbbf24', border: 'rgba(251,191,36,0.3)' },
+                'Slightly Bearish': { bg: 'rgba(239,68,68,0.08)', text: '#fca5a5', border: 'rgba(239,68,68,0.2)' },
+                'Bearish': { bg: 'rgba(239,68,68,0.1)', text: '#ef4444', border: 'rgba(239,68,68,0.3)' }
+            };
+            const sc = sentColors[pair.sentiment] || sentColors['Neutral'];
+            const signalColors = {
+                'BUY': { text: '#4ade80', bg: 'rgba(74,222,128,0.15)' },
+                'SELL': { text: '#ef4444', bg: 'rgba(239,68,68,0.15)' },
+                'WAIT': { text: '#fbbf24', bg: 'rgba(251,191,36,0.15)' },
+                'AVOID': { text: '#a1a1aa', bg: 'rgba(161,161,170,0.15)' }
+            };
+            const sigC = signalColors[pair.signal] || signalColors['WAIT'];
+            const confColor = pair.signal_confidence === 'High' ? '#4ade80' : pair.signal_confidence === 'Medium' ? '#fbbf24' : '#a1a1aa';
+
+            cardsHtml += `
+                <div class="rounded-xl border overflow-hidden animate-entry"
+                     style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                    <div class="px-4 py-3 flex items-center justify-between border-b"
+                         style="border-color: var(--border-primary);">
+                        <div>
+                            <span class="text-base font-bold" style="color: var(--text-primary);">${pair.pair.replace(/(.{3})/, '$1/')}</span>
+                            <span class="text-xs ml-2" style="color: var(--text-dim);">${pair.pair_name}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+                                  style="background-color: ${sigC.bg}; color: ${sigC.text};">
+                                ${pair.signal}
+                            </span>
+                            <span class="text-xs px-2 py-0.5 rounded-full" style="background-color: ${confColor}15; color: ${confColor};">
+                                ${pair.signal_confidence}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <!-- Sentiment Bar -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-medium" style="color: ${sc.text};">${pair.sentiment}</span>
+                                <span class="text-xs font-bold" style="color: ${sc.text};">${pair.sentiment_strength}/100</span>
+                            </div>
+                            <div class="score-bar-track">
+                                <div class="score-bar-fill sentiment-bar-${pair.pair}" style="background-color: ${sc.text}; width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Factors -->
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div>
+                                <p class="font-medium mb-1" style="color: #4ade80;">Bullish</p>
+                                <ul class="space-y-1">
+                                    ${(pair.bullish_factors || []).slice(0, 3).map(f => `<li class="flex items-start gap-1" style="color: var(--text-muted);"><span class="mt-1">•</span> ${f}</li>`).join('')}
+                                    ${(pair.bullish_factors || []).length === 0 ? '<li style="color: var(--text-dim);">None identified</li>' : ''}
+                                </ul>
+                            </div>
+                            <div>
+                                <p class="font-medium mb-1" style="color: #ef4444;">Bearish</p>
+                                <ul class="space-y-1">
+                                    ${(pair.bearish_factors || []).slice(0, 3).map(f => `<li class="flex items-start gap-1" style="color: var(--text-muted);"><span class="mt-1">•</span> ${f}</li>`).join('')}
+                                    ${(pair.bearish_factors || []).length === 0 ? '<li style="color: var(--text-dim);">None identified</li>' : ''}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Bias -->
+                        <div class="flex items-center gap-3 text-xs" style="color: var(--text-dim);">
+                            <span>ST: <span class="font-medium" style="color: var(--text-secondary);">${pair.short_term_bias}</span></span>
+                            <span>MT: <span class="font-medium" style="color: var(--text-secondary);">${pair.medium_term_bias}</span></span>
+                        </div>
+
+                        <!-- Expand Button -->
+                        <button class="w-full text-xs font-medium py-1.5 rounded-lg transition-colors"
+                                style="color: var(--text-muted); background-color: var(--bg-primary);"
+                                onclick="togglePairDetails(this, '${pair.pair}')">
+                            View Details
+                        </button>
+
+                        <!-- Details (hidden) -->
+                        <div class="pair-details hidden pt-2 space-y-2 border-t" style="border-color: var(--border-primary);" id="details-${pair.pair}">
+                            <p class="text-xs leading-relaxed" style="color: var(--text-muted);">${pair.narrative || ''}</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <p class="text-xs font-medium mb-1" style="color: #4ade80;">Support</p>
+                                    <div class="flex flex-wrap gap-1">
+                                        ${(pair.key_levels?.support || []).map(l => `<span class="text-xs px-2 py-0.5 rounded" style="background-color: rgba(74,222,128,0.1); color: #4ade80;">${l}</span>`).join('')}
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium mb-1" style="color: #ef4444;">Resistance</p>
+                                    <div class="flex flex-wrap gap-1">
+                                        ${(pair.key_levels?.resistance || []).map(l => `<span class="text-xs px-2 py-0.5 rounded" style="background-color: rgba(239,68,68,0.1); color: #ef4444;">${l}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium mb-1" style="color: var(--text-dim);">Risk Events</p>
+                                <ul class="space-y-1">
+                                    ${(pair.risk_events || []).map(e => `<li class="flex items-start gap-1 text-xs" style="color: var(--text-muted);"><span>⚠️</span> ${e}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        $('#pair-cards-grid').html(cardsHtml);
+
+        // Animate sentiment bars
+        setTimeout(function() {
+            (r.pairs || []).forEach(function(pair) {
+                const bar = $(`.sentiment-bar-${pair.pair}`);
+                if (bar.length) {
+                    const color = pair.sentiment_strength >= 60 ? '#4ade80' : pair.sentiment_strength >= 40 ? '#fbbf24' : '#ef4444';
+                    bar.css({ width: `${pair.sentiment_strength}%`, backgroundColor: color, transition: 'width 1s cubic-bezier(0.4,0,0.2,1)' });
+                }
+            });
+        }, 200);
+
+        // Trade of the Week
+        const tw = r.trade_of_the_week;
+        if (tw) {
+            $('#trade-week-section').removeClass('hidden');
+            const twColor = tw.direction === 'BUY' ? '#4ade80' : tw.direction === 'SELL' ? '#ef4444' : '#fbbf24';
+            const fields = [
+                { label: 'Pair', value: tw.pair, col: true },
+                { label: 'Direction', value: tw.direction, col: true },
+                { label: 'Entry Zone', value: tw.entry_zone, col: true },
+                { label: 'Target', value: tw.target, col: true },
+                { label: 'Stop Area', value: tw.stop_area, col: true }
+            ];
+            let twHtml = '';
+            fields.forEach(function(f) {
+                const valueColor = f.label === 'Direction' ? twColor : f.label === 'Target' ? '#4ade80' : f.label === 'Stop Area' ? '#ef4444' : '';
+                twHtml += `
+                    <div class="text-center p-3 rounded-lg" style="background-color: var(--bg-primary);">
+                        <p class="text-xs" style="color: var(--text-dim);">${f.label}</p>
+                        <p class="text-sm font-bold mt-1" style="color: ${valueColor || 'var(--text-primary)'};">${f.value}</p>
+                    </div>
+                `;
+            });
+            twHtml += `
+                <div class="md:col-span-2 lg:col-span-5 mt-2 p-3 rounded-lg" style="background-color: var(--bg-primary);">
+                    <p class="text-xs" style="color: var(--text-dim);">Rationale</p>
+                    <p class="text-sm mt-1" style="color: var(--text-secondary);">${tw.rationale || ''}</p>
+                </div>
+            `;
+            $('#trade-week-content').html(twHtml);
+        }
+
+        // Risk Warning
+        $('#risk-warning-text').text(r.risk_warning || '');
+    }
+});
+
+// ─── Toggle Pair Details ───────────────────────────────────────────────
+window.togglePairDetails = function(btn, pairKey) {
+    const details = document.getElementById('details-' + pairKey);
+    if (details) {
+        const isHidden = details.classList.contains('hidden');
+        details.classList.toggle('hidden', !isHidden);
+        btn.textContent = isHidden ? 'Hide Details' : 'View Details';
+    }
+}
+</script>
+{% endblock %}

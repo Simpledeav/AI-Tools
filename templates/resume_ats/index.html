@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% set current_page = 'resume_ats' %}
+{% block title %}Resume ATS — AI Tools Suite{% endblock %}
+{% block page_title %}Resume ATS Scanner{% endblock %}
+
+{% block content %}
+<div style="background-color: var(--bg-primary); min-height: calc(100vh - 4rem);">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col lg:flex-row gap-0">
+            <!-- Left: Form -->
+            <div class="w-full lg:w-2/5 border-r" style="border-color: var(--border-primary);">
+                <div class="p-4 md:p-5 border-b" style="border-color: var(--border-primary);">
+                    <h2 class="text-lg font-semibold" style="color: var(--text-primary);">Resume ATS Scanner</h2>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Check your resume's ATS compatibility</p>
+                </div>
+                <form id="resume-form" class="p-4 md:p-5 space-y-3">
+                    <div class="form-group">
+                        <label class="form-label">Role Title</label>
+                        <input type="text" name="role_title" placeholder="e.g., Software Engineer" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Years of Experience</label>
+                        <input type="text" name="years_experience" placeholder="e.g., 5" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Job Description <span style="color: var(--text-dim);">(optional but recommended)</span></label>
+                        <textarea name="job_description" rows="4" placeholder="Paste the job description to check keyword match..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Resume Text <span style="color:#ef4444">*</span></label>
+                        <textarea name="resume_text" rows="10" placeholder="Paste your full resume text here..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <button type="button" id="analyze-btn" class="w-full py-3 rounded-xl text-sm font-semibold text-white transition-all duration-200" style="background-color: #4ade80;">
+                        <span class="flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Scan Resume
+                        </span>
+                    </button>
+                </form>
+            </div>
+            <!-- Right: Results -->
+            <div class="w-full lg:w-3/5 p-4 md:p-5 space-y-4" style="max-height: calc(100vh - 4rem); overflow-y: auto;">
+                <div id="ra-empty" class="flex flex-col items-center justify-center py-20 text-center">
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center mb-6" style="background-color: var(--bg-card);">
+                        <svg class="w-10 h-10" style="color: var(--text-dim);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2" style="color: var(--text-primary);">ATS Resume Scanner</h3>
+                    <p class="text-sm max-w-sm" style="color: var(--text-muted);">Paste your resume and optionally a job description to get an ATS compatibility score with actionable improvement tips.</p>
+                </div>
+                <div id="ra-loading" class="hidden text-center py-12">
+                    <div class="animate-spin rounded-full h-12 w-12 border-2 border-primary-400 border-t-transparent mx-auto"></div>
+                    <p class="mt-4 text-sm" style="color: var(--text-muted);">Analyzing resume...</p>
+                </div>
+                <div id="ra-error" class="hidden"></div>
+                <div id="ra-results" class="hidden space-y-4">
+                    <!-- Score header -->
+                    <div class="flex items-center gap-4">
+                        <div class="relative w-24 h-24 flex-shrink-0">
+                            <svg class="w-24 h-24 transform -rotate-90" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--skeleton-bg)" stroke-width="8"/>
+                                <circle id="resume-ring" cx="60" cy="60" r="52" fill="none" stroke="#4ade80" stroke-width="8" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="resume-score" class="text-2xl font-bold" style="color: var(--text-primary);">0</span>
+                                <span id="resume-grade" class="text-xs font-semibold" style="color: #4ade80;">-</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold" style="color: var(--text-primary);">ATS Score</h2>
+                            <span id="resume-grade-badge" class="text-xs px-3 py-1 rounded-full" style="background-color: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.2);"></span>
+                        </div>
+                    </div>
+                    <!-- Category scores -->
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2" id="cat-scores"></div>
+                    <!-- Keyword Match -->
+                    <div class="rounded-xl border p-4" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: var(--text-primary);">🔑 Keyword Analysis</h4>
+                        <div id="keyword-match" class="space-y-2"></div>
+                    </div>
+                    <!-- Sections -->
+                    <div class="rounded-xl border p-4" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: var(--text-primary);">📋 Section Completeness</h4>
+                        <div id="section-analysis" class="space-y-1"></div>
+                    </div>
+                    <!-- Issues & Recommendations -->
+                    <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: rgba(239,68,68,0.2);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: #ef4444;">🔴 Issues Found</h4>
+                        <div id="resume-issues" class="space-y-1"></div>
+                    </div>
+                    <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: rgba(96,165,250,0.2);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: #60a5fa;">📈 Improvement Tips</h4>
+                        <div id="resume-recs" class="space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#analyze-btn').on('click', function() {
+        const resume_text = $('textarea[name="resume_text"]').val().trim();
+        if (!resume_text) { showToast('Paste your resume text', 'error'); return; }
+
+        const data = {
+            resume_text: resume_text,
+            role_title: $('input[name="role_title"]').val().trim(),
+            years_experience: $('input[name="years_experience"]').val().trim(),
+            job_description: $('textarea[name="job_description"]').val().trim()
+        };
+
+        const btn = $(this);
+        $('#ra-empty, #ra-results, #ra-error').addClass('hidden');
+        $('#ra-loading').removeClass('hidden');
+        btn.prop('disabled', true).find('span').html('<div class="loading-spinner"></div> Scanning...');
+
+        $.ajax({
+            url: '/resume-ats/analyze',
+            method: 'POST', contentType: 'application/json',
+            data: JSON.stringify(data), timeout: 15000,
+            success: function(r) {
+                $('#ra-loading').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Scan Resume`);
+                if (r.success) renderResume(r);
+                else { showError('ra-error', r.error); $('#ra-error').removeClass('hidden'); }
+            },
+            error: function(xhr) {
+                $('#ra-loading').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Scan Resume`);
+                let msg = 'Network error';
+                try { const r = xhr.responseJSON; if (r?.error) msg = r.error; } catch(e) {}
+                showError('ra-error', msg); $('#ra-error').removeClass('hidden');
+            }
+        });
+    });
+
+    function renderResume(r) {
+        $('#ra-results').removeClass('hidden');
+        const score = r.overall_score || r.ats_score || 0;
+        const grade = r.ats_grade || { letter: '-', label: '', color: '#a1a1aa' };
+        const circum = 326.7;
+        $('#resume-score').text(score);
+        $('#resume-grade').text(grade.letter).css('color', grade.color);
+        $('#resume-ring').css('stroke', grade.color).css('stroke-dashoffset', circum - (score / 100) * circum);
+        $('#resume-grade-badge').text(`${grade.letter} · ${grade.label}`).css({ color: grade.color, borderColor: grade.color + '40', backgroundColor: grade.color + '15' });
+
+        // Category mini scores
+        const cats = {
+            'Keywords': r.keyword_analysis?.score || 0,
+            'Sections': r.section_analysis?.score || 0,
+            'Experience': r.experience_analysis?.score || 0,
+            'Formatting': r.formatting_analysis?.score || 0,
+            'Education': r.education_analysis?.score || 0
+        };
+        let catHtml = '';
+        Object.entries(cats).forEach(([k, v]) => {
+            const c = v >= 70 ? '#4ade80' : v >= 50 ? '#fbbf24' : '#ef4444';
+            catHtml += `<div class="text-center p-2 rounded-lg" style="background-color: var(--skeleton-bg);"><p class="text-lg font-bold" style="color: ${c};">${v}</p><p class="text-xs" style="color: var(--text-dim);">${k}</p></div>`;
+        });
+        $('#cat-scores').html(catHtml);
+
+        // Keyword match
+        const kw = r.keyword_analysis || {};
+        let kwHtml = '';
+        if (kw.matched_technical && kw.matched_technical.length) {
+            kwHtml += `<p class="text-xs mb-1" style="color: #4ade80;">✅ Matched technical: ${kw.matched_technical.join(', ')}</p>`;
+        }
+        if (kw.missing_technical && kw.missing_technical.length) {
+            kwHtml += `<p class="text-xs mb-1" style="color: #ef4444;">❌ Missing: ${kw.missing_technical.join(', ')}</p>`;
+        }
+        if (!kwHtml) kwHtml = '<p class="text-xs" style="color: var(--text-dim);">No job description provided for keyword matching</p>';
+        $('#keyword-match').html(kwHtml);
+
+        // Sections
+        const sec = r.section_analysis || {};
+        const secs = sec.sections_found || {};
+        let secHtml = '';
+        Object.entries(secs).forEach(([k, v]) => {
+            secHtml += `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span style="color: ${v ? '#4ade80' : '#ef4444'};">${v ? '✓' : '✗'}</span>${k.charAt(0).toUpperCase() + k.slice(1)}</div>`;
+        });
+        $('#section-analysis').html(secHtml);
+
+        // Issues
+        const issues = r.issues || [];
+        $('#resume-issues').html(issues.slice(0, 5).map(iss => `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span style="color: ${iss.severity === 'critical' ? '#ef4444' : iss.severity === 'warning' ? '#fbbf24' : '#60a5fa'};">${iss.severity === 'critical' ? '🔴' : iss.severity === 'warning' ? '🟡' : '🔵'}</span>${iss.message || ''}</div>`).join('') || '<p class="text-xs" style="color: var(--text-dim);">No significant issues found</p>');
+
+        // Recs
+        const recs = r.recommendations || [];
+        $('#resume-recs').html(recs.slice(0, 6).map((rec, i) => `<div class="flex items-start gap-2 text-xs" style="color: var(--text-muted);"><span class="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color:#4ade80;min-width:20px;">${i+1}</span><span>${rec}</span></div>`).join(''));
+    }
+});
+</script>
+{% endblock %}

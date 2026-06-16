@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% set current_page = 'contract_risk' %}
+{% block title %}Contract Risk Analyzer — AI Tools Suite{% endblock %}
+{% block page_title %}Contract Risk Analyzer{% endblock %}
+
+{% block content %}
+<div style="background-color: var(--bg-primary); min-height: calc(100vh - 4rem);">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col lg:flex-row gap-0">
+            <!-- Left: Form -->
+            <div class="w-full lg:w-2/5 border-r" style="border-color: var(--border-primary);">
+                <div class="p-4 md:p-5 border-b" style="border-color: var(--border-primary);">
+                    <h2 class="text-lg font-semibold" style="color: var(--text-primary);">Contract Risk Analyzer</h2>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Analyze contracts for risky clauses and obligations</p>
+                </div>
+                <form id="contract-form" class="p-4 md:p-5 space-y-3">
+                    <div class="form-group">
+                        <label class="form-label">Contract Type</label>
+                        <select name="contract_type" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                            <option value="General">General Agreement</option>
+                            <option value="SaaS">SaaS / Software License</option>
+                            <option value="Employment">Employment Agreement</option>
+                            <option value="NDA">NDA / Confidentiality</option>
+                            <option value="Services">Services Agreement</option>
+                            <option value="Partnership">Partnership Agreement</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contract Text <span style="color:#ef4444">*</span></label>
+                        <textarea name="contract_text" rows="14" placeholder="Paste the full contract text here..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none font-mono"></textarea>
+                        <p class="text-xs mt-1" style="color: var(--text-dim);">Minimum 50 characters</p>
+                    </div>
+                    <button type="button" id="analyze-btn" class="w-full py-3 rounded-xl text-sm font-semibold text-white transition-all duration-200" style="background-color: #4ade80;">
+                        <span class="flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Analyze Contract
+                        </span>
+                    </button>
+                </form>
+            </div>
+            <!-- Right: Results -->
+            <div class="w-full lg:w-3/5 p-4 md:p-5 space-y-4" style="max-height: calc(100vh - 4rem); overflow-y: auto;">
+                <div id="cr-empty" class="flex flex-col items-center justify-center py-20 text-center">
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center mb-6" style="background-color: var(--bg-card);">
+                        <svg class="w-10 h-10" style="color: var(--text-dim);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2" style="color: var(--text-primary);">Contract Risk Analysis</h3>
+                    <p class="text-sm max-w-sm" style="color: var(--text-muted);">Paste a contract to detect risky clauses, unbalanced obligations, and get risk mitigation recommendations.</p>
+                </div>
+                <div id="cr-loading" class="hidden text-center py-12">
+                    <div class="animate-spin rounded-full h-12 w-12 border-2 border-primary-400 border-t-transparent mx-auto"></div>
+                    <p class="mt-4 text-sm" style="color: var(--text-muted);">Analyzing contract...</p>
+                </div>
+                <div id="cr-error" class="hidden"></div>
+                <div id="cr-results" class="hidden space-y-4">
+                    <!-- Risk Banner -->
+                    <div id="risk-banner" class="rounded-xl p-4 flex items-center gap-3 border-2"></div>
+                    <!-- Stats -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2" id="cr-stats"></div>
+                    <!-- Clauses -->
+                    <div class="rounded-xl border p-4" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: var(--text-primary);">📋 Clause Analysis</h4>
+                        <div id="cr-clauses" class="space-y-1"></div>
+                    </div>
+                    <!-- Risk Factors -->
+                    <div class="rounded-xl border p-4" style="background-color: var(--bg-card); border-color: rgba(239,68,68,0.2);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: #ef4444;">🚨 Risk Factors</h4>
+                        <div id="cr-risks" class="space-y-1"></div>
+                    </div>
+                    <!-- Recommendations -->
+                    <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: rgba(96,165,250,0.2);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: #60a5fa;">📈 Recommendations</h4>
+                        <div id="cr-recs" class="space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#analyze-btn').on('click', function() {
+        const text = $('textarea[name="contract_text"]').val().trim();
+        if (!text || text.length < 50) { showToast('Contract text must be at least 50 characters', 'error'); return; }
+
+        const data = { contract_text: text, contract_type: $('select[name="contract_type"]').val() };
+        const btn = $(this);
+        $('#cr-empty, #cr-results, #cr-error').addClass('hidden');
+        $('#cr-loading').removeClass('hidden');
+        btn.prop('disabled', true).find('span').html('<div class="loading-spinner"></div> Analyzing...');
+
+        $.ajax({
+            url: '/contract-risk/analyze',
+            method: 'POST', contentType: 'application/json',
+            data: JSON.stringify(data), timeout: 15000,
+            success: function(r) {
+                $('#cr-loading').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Analyze Contract`);
+                if (r.success) renderContract(r);
+                else { showError('cr-error', r.error); $('#cr-error').removeClass('hidden'); }
+            },
+            error: function(xhr) {
+                $('#cr-loading').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Analyze Contract`);
+                let msg = 'Network error';
+                try { const r = xhr.responseJSON; if (r?.error) msg = r.error; } catch(e) {}
+                showError('cr-error', msg); $('#cr-error').removeClass('hidden');
+            }
+        });
+    });
+
+    function renderContract(r) {
+        $('#cr-results').removeClass('hidden');
+        const risk = r.overall_risk || { score: 50, label: 'Unknown', color: '#a1a1aa' };
+        const score = risk.score || 50;
+        const colors = { High: '#ef4444', Medium: '#fbbf24', Low: '#4ade80' };
+        const bgColors = { High: 'rgba(239,68,68,0.1)', Medium: 'rgba(251,191,36,0.1)', Low: 'rgba(74,222,128,0.1)' };
+        const borderColors = { High: 'rgba(239,68,68,0.3)', Medium: 'rgba(251,191,36,0.3)', Low: 'rgba(74,222,128,0.3)' };
+        const rating = risk.rating || 'Medium';
+        const c = colors[rating] || '#a1a1aa';
+
+        $('#risk-banner').css({
+            backgroundColor: bgColors[rating] || 'var(--bg-card)',
+            borderColor: borderColors[rating] || 'var(--border-primary)'
+        }).html(`
+            <div class="w-12 h-12 rounded-full flex items-center justify-center text-xl" style="background-color: ${c}20;">
+                ${rating === 'High' ? '🔴' : rating === 'Medium' ? '🟡' : '🟢'}
+            </div>
+            <div class="flex-1">
+                <h3 class="font-bold" style="color: ${c};">${risk.label || 'Unknown'} — ${score}/100</h3>
+                <p class="text-xs" style="color: var(--text-dim);">${r.word_count || 0} words · ${r.contract_type || 'General'} · ${r.analysis_time || ''}</p>
+            </div>
+        `);
+
+        $('#cr-stats').html(`
+            <div class="text-center p-2 rounded-lg" style="background-color: var(--skeleton-bg);">
+                <p class="text-lg font-bold" style="color: ${c};">${score}</p><p class="text-xs" style="color: var(--text-dim);">Risk Score</p>
+            </div>
+            <div class="text-center p-2 rounded-lg" style="background-color: var(--skeleton-bg);">
+                <p class="text-lg font-bold" style="color: #ef4444;">${r.risk_analysis?.critical_count || 0}</p><p class="text-xs" style="color: var(--text-dim);">Critical</p>
+            </div>
+            <div class="text-center p-2 rounded-lg" style="background-color: var(--skeleton-bg);">
+                <p class="text-lg font-bold" style="color: #fbbf24;">${r.risk_analysis?.high_count || 0}</p><p class="text-xs" style="color: var(--text-dim);">High Risk</p>
+            </div>
+            <div class="text-center p-2 rounded-lg" style="background-color: var(--skeleton-bg);">
+                <p class="text-lg font-bold" style="color: #60a5fa;">${r.total_issues || 0}</p><p class="text-xs" style="color: var(--text-dim);">Issues</p>
+            </div>
+        `);
+
+        // Clauses
+        const clauses = r.clause_analysis?.clauses || [];
+        let clauseHtml = '';
+        clauses.forEach(function(cl) {
+            const icon = cl.found ? '✅' : '❌';
+            const color = cl.found ? '#4ade80' : '#ef4444';
+            clauseHtml += `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span style="color: ${color};">${icon}</span>${cl.name}</div>`;
+        });
+        $('#cr-clauses').html(clauseHtml);
+
+        // Risk factors
+        const factors = r.risk_analysis?.risk_factors || [];
+        $('#cr-risks').html(factors.map(function(f) {
+            const sev = f.severity || 'medium';
+            const colors2 = { critical: '#ef4444', high: '#fb923c', medium: '#fbbf24' };
+            const icons = { critical: '🔴', high: '🟠', medium: '🟡' };
+            return `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span>${icons[sev] || '🟡'}</span>${f.name} <span style="color: ${colors2[sev] || '#a1a1aa'};">(${sev})</span></div>`;
+        }).join('') || '<p class="text-xs" style="color: var(--text-dim);">No high-risk clauses detected</p>');
+
+        // Recs
+        const recs = r.recommendations || [];
+        $('#cr-recs').html(recs.map(function(rec, i) {
+            return `<div class="flex items-start gap-2 text-xs" style="color: var(--text-muted);"><span class="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color:#4ade80;min-width:20px;">${i+1}</span><span>${rec}</span></div>`;
+        }).join(''));
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% set current_page = 'tech_detector' %}
+
+{% block title %}Tech Detector — AI Tools Suite{% endblock %}
+{% block page_title %}Tech Detector{% endblock %}
+
+{% block content %}
+<div style="background-color: var(--bg-primary); min-height: calc(100vh - 4rem);">
+    <div class="max-w-5xl mx-auto p-4 md:p-6 space-y-4">
+
+        <!-- ─── URL Input ─────────────────────────────────────────── -->
+        <div class="rounded-xl border p-4 md:p-5"
+             style="background-color: var(--bg-card); border-color: var(--border-primary);">
+            <label class="form-label text-base mb-3">Enter Website URL <span style="color:#ef4444">*</span></label>
+            <div class="flex gap-3">
+                <input type="url" id="url-input"
+                       placeholder="https://example.com"
+                       class="flex-1 input-field rounded-lg px-4 py-3 text-sm">
+                <button id="detect-btn"
+                        class="px-6 py-3 rounded-xl text-sm font-semibold text-white transition-all duration-200 bg-primary-500 hover:bg-primary-600 disabled:opacity-50">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        Detect Technologies
+                    </span>
+                </button>
+            </div>
+
+            <!-- Recent Scans (localStorage) -->
+            <div id="recent-scans" class="mt-3 hidden">
+                <p class="text-xs mb-1" style="color: var(--text-dim);">Recent scans:</p>
+                <div id="recent-scans-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Category icons -->
+            <div class="flex flex-wrap gap-2 mt-4 text-xs" style="color: var(--text-dim);">
+                <span>🔍 CMS</span><span>⚛️ JS</span><span>🎨 CSS</span><span>📊 Analytics</span>
+                <span>☁️ Hosting</span><span>🛒 E-commerce</span><span>📢 Marketing</span>
+                <span>🔒 Security</span><span>⚙️ Server</span>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div id="error-container" class="hidden"></div>
+
+        <!-- Loading -->
+        <div id="loading-state" class="hidden">
+            <div class="rounded-xl border p-8 text-center"
+                 style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                <div class="animate-spin rounded-full h-12 w-12 border-2 border-primary-400 border-t-transparent mx-auto"></div>
+                <p class="mt-4 text-sm" style="color: var(--text-muted);">Fetching and analyzing website...</p>
+                <div class="mt-6 w-64 mx-auto h-1.5 rounded-full overflow-hidden" style="background-color: var(--skeleton-bg);">
+                    <div class="h-full rounded-full progress-bar-animated" style="width:60%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results-container" class="hidden space-y-4">
+
+            <!-- Site Header -->
+            <div class="rounded-xl border p-4 flex items-center gap-4"
+                 style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                <img id="site-favicon" src="" alt="" class="w-10 h-10 rounded-lg"
+                     style="background-color: var(--bg-primary);">
+                <div class="flex-1">
+                    <h2 class="text-lg font-bold" style="color: var(--text-primary);" id="site-domain"></h2>
+                    <p class="text-xs" style="color: var(--text-dim);" id="site-title"></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="tech-count" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium"
+                          style="background-color: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.2);"></span>
+                    <span id="soph-level" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium"
+                          style="background-color: rgba(96,165,250,0.1); color: #60a5fa; border: 1px solid rgba(96,165,250,0.2);"></span>
+                </div>
+            </div>
+
+            <!-- Tech Summary -->
+            <div class="rounded-xl border p-4 text-sm leading-relaxed"
+                 style="background-color: var(--bg-card); border-color: var(--border-primary); color: var(--text-secondary);">
+                <span id="tech-summary"></span>
+            </div>
+
+            <!-- Category Tabs -->
+            <div>
+                <div id="category-tabs" class="flex flex-wrap gap-1 mb-3" role="tablist"></div>
+                <div id="category-content" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Load recent scans
+    const recent = JSON.parse(localStorage.getItem('tech-detector-recent') || '[]');
+    if (recent.length > 0) {
+        $('#recent-scans').removeClass('hidden');
+        recent.slice(0, 5).forEach(function(u) {
+            $('#recent-scans-list').append(
+                `<button class="text-xs px-2 py-1 rounded transition-colors recent-scan"
+                         style="color: var(--text-muted); background-color: var(--bg-primary);">${u}</button>`
+            );
+        });
+    }
+
+    $(document).on('click', '.recent-scan', function() {
+        $('#url-input').val($(this).text());
+        $('#detect-btn').click();
+    });
+
+    $('#detect-btn').on('click', function() {
+        const url = $('#url-input').val().trim();
+        if (!url) { showToast('Enter a website URL', 'error'); return; }
+
+        const btn = $(this);
+        $('#results-container').addClass('hidden');
+        $('#error-container').addClass('hidden');
+        $('#loading-state').removeClass('hidden');
+        btn.prop('disabled', true).find('span').html('<div class="loading-spinner"></div> Detecting...');
+
+        $.ajax({
+            url: '/tech-detector/detect',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ url: url }),
+            timeout: 30000,
+            success: function(response) {
+                $('#loading-state').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg> Detect Technologies`);
+                if (response.success) {
+                    renderResults(response);
+                    // Save to recent
+                    let r = JSON.parse(localStorage.getItem('tech-detector-recent') || '[]');
+                    r = [url, ...r.filter(u => u !== url)].slice(0, 5);
+                    localStorage.setItem('tech-detector-recent', JSON.stringify(r));
+                } else {
+                    showError('error-container', response.error);
+                    $('#error-container').removeClass('hidden');
+                }
+            },
+            error: function(xhr) {
+                $('#loading-state').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg> Detect Technologies`);
+                let msg = 'Network error. Please try again.';
+                try { const r = xhr.responseJSON; if (r?.error) msg = r.error; } catch(e) {}
+                showError('error-container', msg);
+                $('#error-container').removeClass('hidden');
+            }
+        });
+    });
+
+    function renderResults(r) {
+        $('#results-container').removeClass('hidden');
+        $('#site-domain').text(r.domain || r.url);
+        $('#site-title').text(r.page_title || '');
+        $('#tech-summary').text(r.tech_stack_summary || '');
+        $('#tech-count').text(r.total_technologies + ' technologies');
+        $('#soph-level').text(r.sophistication_level || '');
+
+        // Favicon
+        const domain = r.domain || '';
+        $('#site-favicon').attr('src', 'https://www.google.com/s2/favicons?domain=' + domain + '&sz=64')
+            .on('error', function() { $(this).attr('src', '').addClass('hidden'); });
+
+        // Categories
+        const tech = r.technologies || {};
+        const categories = Object.keys(tech);
+        if (categories.length === 0) {
+            $('#category-tabs').html('<p style="color: var(--text-dim);">No technologies detected</p>');
+            $('#category-content').empty();
+            return;
+        }
+
+        const labels = {
+            'cms': '📄 CMS', 'javascript_frameworks': '⚛️ JavaScript', 'css_frameworks': '🎨 CSS',
+            'analytics': '📊 Analytics', 'hosting': '☁️ Hosting', 'ecommerce': '🛒 E-commerce',
+            'marketing_crm': '📢 Marketing', 'security': '🔒 Security', 'server': '⚙️ Server', 'cdn': '🌐 CDN'
+        };
+
+        let tabsHtml = '', contentHtml = '';
+        categories.forEach(function(cat, idx) {
+            const items = tech[cat] || [];
+            const label = labels[cat] || cat.replace(/_/g, ' ');
+            const active = idx === 0;
+            tabsHtml += `<button class="cat-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border ${active ? 'active' : ''}"
+                                 data-cat="${cat}"
+                                 style="${active ? 'background-color: rgba(74,222,128,0.1); color: #4ade80; border-color: rgba(74,222,128,0.3);' : 'color: var(--text-muted); border-color: var(--border-primary);'}">${label} (${items.length})</button>`;
+
+            contentHtml += `<div class="cat-content ${active ? '' : 'hidden'}" data-cat="${cat}">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">`;
+            items.forEach(function(t) {
+                const confColors = { 'High': '#4ade80', 'Medium': '#fbbf24', 'Low': '#a1a1aa' };
+                const cc = confColors[t.confidence] || '#a1a1aa';
+                contentHtml += `
+                    <div class="rounded-lg p-3 border flex items-center gap-3"
+                         style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <div class="w-8 h-8 rounded flex items-center justify-center text-sm"
+                             style="background-color: var(--bg-primary);">⚙️</div>
+                        <div>
+                            <p class="text-sm font-medium" style="color: var(--text-primary);">${t.name}</p>
+                            <span class="inline-flex items-center gap-1 text-xs" style="color: ${cc};">
+                                <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${cc};"></span>
+                                ${t.confidence} confidence${t.version ? ' · v' + t.version : ''}
+                            </span>
+                        </div>
+                    </div>`;
+            });
+            contentHtml += '</div></div>';
+        });
+        $('#category-tabs').html(tabsHtml);
+        $('#category-content').html(contentHtml);
+
+        // Tab switching
+        $('.cat-tab').on('click', function() {
+            $('.cat-tab').removeClass('active').css({ 'background-color': '', 'color': '', 'border-color': '' });
+            $(this).addClass('active').css({ 'background-color': 'rgba(74,222,128,0.1)', 'color': '#4ade80', 'border-color': 'rgba(74,222,128,0.3)' });
+            $('.cat-content').addClass('hidden');
+            $('.cat-content[data-cat="' + $(this).data('cat') + '"]').removeClass('hidden');
+        });
+    }
+});
+</script>
+{% endblock %}

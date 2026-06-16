@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Tools Suite{% endblock %}</title>
+    <meta name="description" content="AI-Powered Business Intelligence Suite — 10 free AI tools powered by local models">
+
+    <!-- ⚡ INLINE THEME DETECTION — blocks render, prevents flash -->
+    <script>
+        (function() {
+            var theme = localStorage.getItem('ai-tools-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            if (theme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+            } else {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+            }
+            // Sidebar state: read early for later use
+            window.__sidebarCollapsed = localStorage.getItem('ai-tools-sidebar') === 'true';
+        })();
+    </script>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="font-sans antialiased">
+
+    <!-- ─── Loading Overlay ────────────────────────────────────── -->
+    <div id="loading-overlay"
+         class="fixed inset-0 z-50 hidden items-center justify-center"
+         style="background-color: var(--overlay);">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-2 border-primary-400 border-t-transparent mx-auto"></div>
+            <p class="mt-4 text-sm font-medium" style="color: var(--text-muted);" id="loading-text">Loading...</p>
+        </div>
+    </div>
+
+    <!-- ─── App Container ──────────────────────────────────────── -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- ─── SIDEBAR ───────────────────────────────────────── -->
+        <aside id="sidebar"
+               style="background-color: var(--bg-secondary); border-color: var(--border-primary);"
+               class="fixed left-0 top-0 z-40 h-full border-r transition-all duration-300 ease-in-out w-[260px]">
+
+            <!-- Logo -->
+            <div class="flex items-center h-16 px-4 border-b" style="border-color: var(--border-primary);">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-primary-400 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold whitespace-nowrap sidebar-label" style="color: var(--text-primary);">AI Tools Suite</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 overflow-y-auto py-4 px-2 space-y-1 custom-scrollbar" style="height: calc(100% - 8rem);">
+                {% set nav_items = [
+                    ('/', 'home', '🏠', 'Home'),
+                    ('/due-diligence/', 'due_diligence', '🔍', 'Due Diligence'),
+                    ('/forex-sentiment/', 'forex_sentiment', '📈', 'Forex Sentiment'),
+                    ('/crypto-risk/', 'crypto_risk', '₿', 'Crypto Risk'),
+                    ('/tech-detector/', 'tech_detector', '🌐', 'Tech Detector'),
+                    ('/competitor-monitor/', 'competitor_monitor', '👁', 'Competitor Monitor'),
+                    ('/seo-audit/', 'seo_audit', '📊', 'SEO Audit'),
+                    ('/pitch-analyzer/', 'pitch_analyzer', '🎯', 'Pitch Deck Analyzer'),
+                    ('/resume-ats/', 'resume_ats', '📄', 'Resume ATS'),
+                    ('/contract-risk/', 'contract_risk', '⚖️', 'Contract Risk'),
+                    ('/company-intel/', 'company_intel', '🏢', 'Company Intel'),
+                ] %}
+
+                {% for href, id, icon, label in nav_items %}
+                <a href="{{ href }}"
+                   class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group sidebar-link"
+                   data-page="{{ id }}"
+                   style="color: var(--text-muted);"
+                   title="{{ label }}">
+                    <span class="flex-shrink-0 text-lg">{{ icon }}</span>
+                    <span class="sidebar-label whitespace-nowrap">{{ label }}</span>
+                </a>
+                {% endfor %}
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="absolute bottom-0 left-0 right-0 p-4 border-t"
+                 style="background-color: var(--bg-secondary); border-color: var(--border-primary);">
+                <div class="flex items-center gap-3">
+                    <button id="sidebar-collapse-btn"
+                            class="flex-shrink-0 p-2 rounded-lg transition-colors duration-200"
+                            style="color: var(--text-dim);">
+                        <svg class="w-4 h-4 transition-transform duration-300 sidebar-collapse-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <span class="text-xs sidebar-label" style="color: var(--text-dim);">Powered by AI</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ─── Main Content ──────────────────────────────────── -->
+        <div id="main-content"
+             class="flex-1 flex flex-col min-h-screen transition-all duration-300 ml-[260px]"
+             style="background-color: var(--bg-primary);">
+
+            <!-- ─── TOPBAR ────────────────────────────────────── -->
+            <header class="sticky top-0 z-30 h-16 border-b backdrop-blur-sm topbar"
+                     style="background-color: var(--bg-primary); border-color: var(--border-primary);">
+                <div class="flex items-center justify-between h-full px-4 md:px-6">
+                    <div class="flex items-center gap-3">
+                        <!-- Mobile Hamburger -->
+                        <button id="mobile-menu-btn"
+                                class="lg:hidden p-2 rounded-lg transition-colors duration-200"
+                                style="color: var(--text-muted);">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                        </button>
+
+                        <!-- Breadcrumb -->
+                        <nav class="flex items-center gap-2 text-sm">
+                            <a href="/" style="color: var(--text-muted);" class="hover:opacity-80 transition-opacity">Home</a>
+                            {% if current_page and current_page != 'home' %}
+                            <svg class="w-4 h-4" style="color: var(--text-dim);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                            <span class="font-medium" style="color: var(--text-primary);">
+                                {% block page_title %}{% endblock %}
+                            </span>
+                            {% endif %}
+                        </nav>
+                    </div>
+
+                    <!-- Right Actions -->
+                    <div class="flex items-center gap-2">
+                        <button id="theme-toggle"
+                                class="p-2 rounded-lg transition-colors duration-200"
+                                style="color: var(--text-muted);"
+                                aria-label="Toggle theme">
+                            <svg id="sun-icon" class="w-5 h-5 hidden-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                            <svg id="moon-icon" class="w-5 h-5 hidden-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                            </svg>
+                        </button>
+                        {% block topbar_actions %}{% endblock %}
+                    </div>
+                </div>
+            </header>
+
+            <!-- ─── PAGE CONTENT ──────────────────────────────── -->
+            <main class="flex-1 overflow-y-auto custom-scrollbar">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- ─── Sidebar Overlay (mobile) ────────────────────────── -->
+    <div id="sidebar-overlay"
+         class="fixed inset-0 z-30 hidden"
+         style="background-color: rgba(0,0,0,0.5);">
+    </div>
+
+    <!-- ─── Scripts ──────────────────────────────────────────── -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

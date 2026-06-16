@@ -1,0 +1,38 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Environment
+.env
+*.env.local
+
+# Model Cache (downloaded AI models)
+model_cache/
+.huggingface/
+
+# Uploads
+uploads/
+!uploads/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flask
+instance/
+
+# Distribution
+dist/
+build/
+*.egg-info/

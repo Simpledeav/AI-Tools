@@ -1,0 +1,844 @@
+{% extends "base.html" %}
+
+{% set current_page = 'crypto_risk' %}
+
+{% block title %}Crypto Risk — AI Tools Suite{% endblock %}
+{% block page_title %}Crypto Risk{% endblock %}
+
+{% block content %}
+<div style="background-color: var(--bg-primary); min-height: calc(100vh - 4rem);">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col lg:flex-row gap-0">
+
+            <!-- ─── LEFT: Input Panel ─────────────────────────────── -->
+            <div class="w-full lg:w-2/5 border-r p-4 md:p-5 space-y-4"
+                 style="border-color: var(--border-primary);">
+
+                <h2 class="text-lg font-semibold" style="color: var(--text-primary);">Asset Details</h2>
+                <p class="text-sm" style="color: var(--text-muted);">Enter cryptocurrency details for risk analysis</p>
+
+                <form id="crypto-risk-form" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="form-group">
+                            <label class="form-label">Asset Name <span style="color:#ef4444">*</span></label>
+                            <input type="text" name="asset_name" required id="cr-asset"
+                                   placeholder="e.g., Bitcoin"
+                                   class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ticker</label>
+                            <input type="text" name="ticker"
+                                   placeholder="e.g., BTC"
+                                   class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Asset Type</label>
+                        <select name="asset_type"
+                                class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                            <option value="">Select...</option>
+                            <option value="L1 Blockchain">L1 Blockchain</option>
+                            <option value="L2 Scaling">L2 Scaling</option>
+                            <option value="DeFi">DeFi</option>
+                            <option value="NFT">NFT / Gaming</option>
+                            <option value="Meme">Meme Coin</option>
+                            <option value="Stablecoin">Stablecoin</option>
+                            <option value="Exchange Token">Exchange Token</option>
+                            <option value="Privacy Coin">Privacy Coin</option>
+                            <option value="Infrastructure">Infrastructure</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <details class="rounded-lg border" style="border-color: var(--border-primary);">
+                        <summary class="px-3 py-2 text-sm font-medium cursor-pointer" style="color: var(--text-secondary);">
+                            ⚙️ Market Data
+                        </summary>
+                        <div class="px-3 pb-3 space-y-3 mt-2">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="form-group">
+                                    <label class="form-label">Current Price</label>
+                                    <input type="text" name="current_price"
+                                           placeholder="e.g., $45000"
+                                           class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Market Cap</label>
+                                    <input type="text" name="market_cap"
+                                           placeholder="e.g., $850B"
+                                           class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="form-group">
+                                    <label class="form-label">Circulating Supply</label>
+                                    <input type="text" name="circulating_supply"
+                                           placeholder="e.g., 19.5M"
+                                           class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Total Supply</label>
+                                    <input type="text" name="total_supply"
+                                           placeholder="e.g., 21M"
+                                           class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Age (years)</label>
+                                <input type="text" name="age_years"
+                                       placeholder="e.g., 5"
+                                       class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="rounded-lg border" style="border-color: var(--border-primary);">
+                        <summary class="px-3 py-2 text-sm font-medium cursor-pointer" style="color: var(--text-secondary);">
+                            🔍 Advanced Info
+                        </summary>
+                        <div class="px-3 pb-3 space-y-3 mt-2">
+                            <div class="form-group">
+                                <label class="form-label">Project Description</label>
+                                <textarea name="project_description" rows="2"
+                                          placeholder="Describe the project..."
+                                          class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Use Case</label>
+                                <textarea name="use_case" rows="1"
+                                          placeholder="What problem does it solve?"
+                                          class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Team Info</label>
+                                <select name="team_info"
+                                        class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                    <option value="">Select...</option>
+                                    <option value="Known/Doxxed">Known/Doxxed Team</option>
+                                    <option value="Anonymous">Anonymous</option>
+                                    <option value="VC-backed">VC-backed</option>
+                                    <option value="Unknown">Unknown</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Audit Status</label>
+                                <select name="audit_status"
+                                        class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                    <option value="">Select...</option>
+                                    <option value="Audited">Audited</option>
+                                    <option value="Partially Audited">Partially Audited</option>
+                                    <option value="Not Audited">Not Audited</option>
+                                    <option value="Unknown">Unknown</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exchange Listings</label>
+                                <input type="text" name="exchange_listings"
+                                       placeholder="e.g., Binance, Coinbase, Kraken"
+                                       class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tokenomics Info</label>
+                                <textarea name="tokenomics_info" rows="2"
+                                          placeholder="Vesting schedules, distribution, inflation..."
+                                          class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Recent News/Events</label>
+                                <textarea name="recent_news" rows="2"
+                                          placeholder="Recent developments, news..."
+                                          class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="form-group">
+                                    <label class="form-label">Horizon</label>
+                                    <select name="investment_horizon"
+                                            class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                        <option value="Medium-term">Medium-term</option>
+                                        <option value="Short-term">Short-term</option>
+                                        <option value="Long-term">Long-term</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Investor Type</label>
+                                    <select name="investor_type"
+                                            class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                        <option value="Retail">Retail</option>
+                                        <option value="Institutional">Institutional</option>
+                                        <option value="DeFi Yield">DeFi Yield</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <button type="button" id="analyze-btn"
+                            class="w-full py-3 rounded-xl text-sm font-semibold text-white transition-all duration-200 bg-primary-500 hover:bg-primary-600 disabled:opacity-50">
+                        <span class="flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                            Run Risk Analysis
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- ─── RIGHT: Results Panel ──────────────────────────── -->
+            <div class="w-full lg:w-3/5 p-4 md:p-5 overflow-y-auto space-y-4"
+                 style="max-height: calc(100vh - 4rem);">
+
+                <!-- ═══ CRYPTO MARKET TABLE (5s Polling) ═══ -->
+                <div class="rounded-xl border overflow-hidden" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                    <div class="flex items-center justify-between px-4 py-2 border-b" style="border-color: var(--border-primary);">
+                        <h3 class="text-xs font-semibold flex items-center gap-2" style="color: var(--text-primary);">
+                            <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse" id="live-dot"></span>
+                            Orion Market
+                            <span class="text-xs" style="color: var(--text-dim);" id="ticker-count">—</span>
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs" style="color: var(--text-dim);" id="ticker-time">—</span>
+                            <span class="text-xs" style="color: var(--text-dim);" id="ticker-lag">—</span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto" style="max-height: 420px; overflow-y: auto;">
+                        <table class="w-full text-xs">
+                            <thead>
+                                <tr style="color: var(--text-dim); background-color: var(--skeleton-bg);">
+                                    <th class="text-left px-3 py-2 font-medium cursor-pointer sort-header" data-sort="asset">Asset ↕</th>
+                                    <th class="text-right px-3 py-2 font-medium cursor-pointer sort-header" data-sort="price">Price ↕</th>
+                                    <th class="text-right px-3 py-2 font-medium cursor-pointer sort-header" data-sort="chg1h">1h % ↕</th>
+                                    <th class="text-right px-3 py-2 font-medium cursor-pointer sort-header" data-sort="chg24h">24h % ↕</th>
+                                    <th class="text-right px-3 py-2 font-medium" data-sort="funding">Funding</th>
+                                    <th class="text-right px-3 py-2 font-medium" data-sort="oi">OI (USD)</th>
+                                    <th class="text-right px-3 py-2 font-medium" data-sort="vol">Vol 24h</th>
+                                    <th class="text-right px-3 py-2 font-medium" data-sort="volatility">Volatility</th>
+                                    <th class="text-center px-3 py-2 font-medium">🔔</th>
+                                </tr>
+                            </thead>
+                            <tbody id="market-table-body">
+                                <tr><td colspan="9" class="text-center py-8" style="color: var(--text-dim);">Loading market data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ═══ PRICE ALERT MODAL (hidden) ═══ -->
+                <div id="alert-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background-color: rgba(0,0,0,0.6);">
+                    <div class="rounded-xl border p-5 w-80" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">Set Price Alert</h3>
+                        <p class="text-xs mb-3" style="color: var(--text-muted);" id="alert-modal-asset">For: —</p>
+                        <div class="space-y-2">
+                            <select id="alert-condition" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                <option value="above">Price goes above</option>
+                                <option value="below">Price goes below</option>
+                            </select>
+                            <input type="number" id="alert-value" step="any" placeholder="e.g., 70000" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                            <label class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+                                <input type="checkbox" id="alert-browser-notif" checked> Browser notification
+                            </label>
+                        </div>
+                        <div class="flex gap-2 mt-4">
+                            <button id="alert-save-btn" class="flex-1 py-2 rounded-lg text-sm font-semibold text-white" style="background-color: #4ade80;">Save Alert</button>
+                            <button id="alert-remove-btn" class="hidden flex-1 py-2 rounded-lg text-sm font-semibold text-white" style="background-color: #ef4444;">Remove Alert</button>
+                            <button id="alert-cancel-btn" class="flex-1 py-2 rounded-lg text-sm font-medium" style="color: var(--text-muted); background-color: var(--skeleton-bg);">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══ ALERTS PANEL ═══ -->
+                <div class="rounded-xl border overflow-hidden" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                    <div class="flex items-center justify-between px-4 py-2 border-b" style="border-color: var(--border-primary);">
+                        <h3 class="text-xs font-semibold flex items-center gap-2" style="color: var(--text-primary);">
+                            🔔 Live Alerts
+                            <span id="alert-count-badge" class="text-xs px-1.5 py-0.5 rounded-full" style="background-color: rgba(239,68,68,0.15); color: #ef4444; display: none;">0</span>
+                        </h3>
+                        <div class="flex gap-1">
+                            <button id="clear-alerts-btn" class="text-xs px-2 py-1 rounded transition-colors" style="color: var(--text-dim); background-color: var(--skeleton-bg);">Clear</button>
+                            <button id="toggle-alerts-btn" class="text-xs px-2 py-1 rounded transition-colors" style="color: var(--text-dim); background-color: var(--skeleton-bg);">⏸️ Pause</button>
+                        </div>
+                    </div>
+                    <div id="alerts-container" class="p-3 max-h-48 overflow-y-auto space-y-1">
+                        <p class="text-xs text-center py-4" style="color: var(--text-dim);">Waiting for market data...</p>
+                    </div>
+                </div>
+
+                <!-- ═══ RISK ANALYSIS RESULTS ═══ -->
+                <!-- Empty State -->
+                <div id="empty-state" class="flex flex-col items-center justify-center py-12 text-center">
+                    <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style="background-color: var(--bg-card);">
+                        <svg class="w-8 h-8" style="color: var(--text-dim);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-semibold mb-1" style="color: var(--text-primary);">Crypto Risk Analysis</h3>
+                    <p class="text-xs max-w-sm" style="color: var(--text-muted);">Enter asset details and run analysis. Live market data updates every 5 seconds.</p>
+                </div>
+
+                <!-- Loading -->
+                <div id="loading-state" class="hidden text-center py-12">
+                    <div class="animate-spin rounded-full h-12 w-12 border-2 border-primary-400 border-t-transparent mx-auto"></div>
+                    <p class="mt-4 text-sm" style="color: var(--text-muted);">Analyzing risk...</p>
+                </div>
+
+                <!-- Error -->
+                <div id="error-container" class="hidden"></div>
+
+                <!-- Results -->
+                <div id="results-container" class="hidden space-y-4">
+
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold" style="color: var(--text-primary);" id="result-asset-name"></h2>
+                        <span class="text-xs" id="analysis-time" style="color: var(--text-dim);"></span>
+                    </div>
+
+                    <!-- Risk Meter + Score -->
+                    <div class="rounded-xl border p-5 text-center" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <div id="risk-meter-container" class="flex flex-col items-center"></div>
+                    </div>
+
+                    <!-- Verdict -->
+                    <div class="rounded-xl p-4 border text-sm leading-relaxed" style="background-color: var(--bg-card); border-color: var(--border-primary); color: var(--text-secondary);">
+                        <span id="verdict-text"></span>
+                    </div>
+
+                    <!-- Flags: Green | Red -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="flags-container"></div>
+
+                    <!-- 3x3 Risk Dimension Grid -->
+                    <div>
+                        <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">Risk Dimensions</h3>
+                        <div id="risk-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                    </div>
+
+                    <!-- Scenarios -->
+                    <div>
+                        <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">Scenario Analysis</h3>
+                        <div id="scenarios-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                    </div>
+
+                    <!-- Assessments -->
+                    <div class="rounded-xl border p-4 space-y-3" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <h3 class="text-sm font-semibold" style="color: var(--text-primary);">Detailed Assessments</h3>
+                        <div id="assessments-content" class="space-y-3"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                            <p class="text-xs" style="color: var(--text-dim);">Portfolio Allocation</p>
+                            <p class="text-sm font-semibold mt-1" style="color: var(--text-primary);" id="allocation-text"></p>
+                        </div>
+                        <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                            <p class="text-xs" style="color: var(--text-dim);">Investment Suitability</p>
+                            <p class="text-sm font-semibold mt-1" style="color: var(--text-primary);" id="suitability-text"></p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border p-4" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">Risk Mitigation</h3>
+                        <div id="strategies-list" class="space-y-2"></div>
+                    </div>
+
+                    <div class="text-xs p-3 rounded-lg" style="background-color: rgba(251,191,36,0.03); border: 1px solid rgba(251,191,36,0.15); color: var(--text-dim);">
+                        <span id="disclaimer-text"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // ─── LIVE DATA POLLING (every 5 seconds) ──────────────────────
+    let livePollInterval = null;
+    let alertsPaused = false;
+    let lastAlertTimestamp = 0;
+
+    // ─── CRYPTO MARKET TABLE ───────────────────────────────────────
+    let allTickers = [];
+    let sortKey = 'asset';
+    let sortDir = 1;
+    // User-defined price alerts: [{ asset, condition, value, browserNotif, id }]
+    let userAlerts = JSON.parse(localStorage.getItem('crypto_user_alerts') || '[]');
+    // Track which alerts have been triggered already to avoid re-firing
+    let triggeredAlerts = {};
+
+    function formatNumber(n) {
+        if (n === null || n === undefined || isNaN(n)) return '—';
+        if (Math.abs(n) >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+        if (Math.abs(n) >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+        if (Math.abs(n) >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+        if (Math.abs(n) >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
+        if (Math.abs(n) >= 1) return '$' + n.toFixed(2);
+        return '$' + n.toFixed(4);
+    }
+
+    function formatPercent(p) {
+        if (p === null || p === undefined || isNaN(p)) return '—';
+        return (p > 0 ? '+' : '') + p.toFixed(2) + '%';
+    }
+
+    function renderMarketTable(tickers) {
+        if (!tickers || tickers.length === 0) return;
+        allTickers = tickers;
+        $('#ticker-count').text(tickers.length + ' assets');
+        renderSortedTable();
+    }
+
+    function renderSortedTable() {
+        const sorted = [...allTickers].sort(function(a, b) {
+            var va = getSortValue(a, sortKey);
+            var vb = getSortValue(b, sortKey);
+            if (va < vb) return -1 * sortDir;
+            if (va > vb) return 1 * sortDir;
+            return 0;
+        });
+
+        // Build set of assets with user alerts for bell icon marking
+        var alertedAssets = {};
+        userAlerts.forEach(function(ua) { alertedAssets[ua.asset] = true; });
+
+        var html = '';
+        sorted.forEach(function(t) {
+            var asset = t.asset || '?';
+            var price = t.price || 0;
+            var chg1h = t.change_1h || 0;
+            var chg24h = t.change_24h || 0;
+            var fr = t.funding_rate || 0;
+            var oi = t.open_interest_usd || 0;
+            var vol24h = t.volume_24h || 0;
+            var vola = t.volatility_24h || 0;
+            var chg1hColor = chg1h >= 0 ? '#4ade80' : '#ef4444';
+            var chg24hColor = chg24h >= 0 ? '#4ade80' : '#ef4444';
+            var frColor = fr > 0 ? '#4ade80' : fr < 0 ? '#ef4444' : 'var(--text-dim)';
+            var hasAlert = alertedAssets[asset] ? '🔔' : '🔕';
+            var hasAlertColor = alertedAssets[asset] ? '#4ade80' : 'var(--text-dim)';
+
+            html += '<tr class="border-t" style="border-color: var(--border-primary);">' +
+                '<td class="px-3 py-2 font-medium" style="color: var(--text-primary);">' + asset + '</td>' +
+                '<td class="px-3 py-2 text-right" style="color: var(--text-primary);">' + formatNumber(price) + '</td>' +
+                '<td class="px-3 py-2 text-right" style="color: ' + chg1hColor + ';">' + formatPercent(chg1h) + '</td>' +
+                '<td class="px-3 py-2 text-right" style="color: ' + chg24hColor + ';">' + formatPercent(chg24h) + '</td>' +
+                '<td class="px-3 py-2 text-right" style="color: ' + frColor + ';">' + (fr * 100).toFixed(4) + '%</td>' +
+                '<td class="px-3 py-2 text-right" style="color: var(--text-secondary);">' + formatNumber(oi) + '</td>' +
+                '<td class="px-3 py-2 text-right" style="color: var(--text-secondary);">' + formatNumber(vol24h) + '</td>' +
+                '<td class="px-3 py-2 text-right" style="color: var(--text-secondary);">' + (vola * 100).toFixed(2) + '%</td>' +
+                '<td class="px-3 py-2 text-center cursor-pointer alert-bell" data-asset="' + asset + '" style="color: ' + hasAlertColor + ';">' + hasAlert + '</td>' +
+                '</tr>';
+        });
+        $('#market-table-body').html(html);
+    }
+
+    function getSortValue(t, key) {
+        switch (key) {
+            case 'asset': return (t.asset || '').toLowerCase();
+            case 'price': return t.price || 0;
+            case 'chg1h': return t.change_1h || 0;
+            case 'chg24h': return t.change_24h || 0;
+            case 'funding': return t.funding_rate || 0;
+            case 'oi': return t.open_interest_usd || 0;
+            case 'vol': return t.volume_24h || 0;
+            case 'volatility': return t.volatility_24h || 0;
+            default: return 0;
+        }
+    }
+
+    // Sort header clicks
+    $(document).on('click', '.sort-header', function() {
+        var key = $(this).data('sort');
+        if (key === sortKey) { sortDir *= -1; }
+        else { sortKey = key; sortDir = 1; }
+        renderSortedTable();
+    });
+
+    // ─── PRICE ALERT MODAL ──────────────────────────────────────────
+    var alertModalAsset = '';
+
+    $(document).on('click', '.alert-bell', function() {
+        alertModalAsset = $(this).data('asset');
+        $('#alert-modal-asset').text('For: ' + alertModalAsset);
+        // Pre-fill from existing alert if any
+        var existing = userAlerts.find(function(a) { return a.asset === alertModalAsset; });
+        if (existing) {
+            $('#alert-condition').val(existing.condition);
+            $('#alert-value').val(existing.value);
+            $('#alert-browser-notif').prop('checked', existing.browserNotif);
+            $('#alert-remove-btn').removeClass('hidden');
+        } else {
+            $('#alert-condition').val('above');
+            $('#alert-value').val('');
+            $('#alert-browser-notif').prop('checked', true);
+            $('#alert-remove-btn').addClass('hidden');
+        }
+        $('#alert-modal').removeClass('hidden');
+    });
+
+    $('#alert-cancel-btn').on('click', function() {
+        $('#alert-modal').addClass('hidden');
+    });
+
+    // Close modal on Escape key
+    $(document).on('keydown', function(e) {
+        if (e.key === 'Escape' && !$('#alert-modal').hasClass('hidden')) {
+            $('#alert-modal').addClass('hidden');
+        }
+    });
+
+    $('#alert-modal').on('click', function(e) {
+        if (e.target === this) $('#alert-modal').addClass('hidden');
+    });
+
+    $('#alert-save-btn').on('click', function() {
+        var value = parseFloat($('#alert-value').val());
+        if (!value || isNaN(value) || value <= 0) {
+            showToast('Enter a valid price value', 'error');
+            return;
+        }
+        var condition = $('#alert-condition').val();
+        var browserNotif = $('#alert-browser-notif').is(':checked');
+
+        // Remove existing alert for same asset
+        userAlerts = userAlerts.filter(function(a) { return a.asset !== alertModalAsset; });
+
+        var newAlert = {
+            id: Date.now(),
+            asset: alertModalAsset,
+            condition: condition,
+            value: value,
+            browserNotif: browserNotif
+        };
+        userAlerts.push(newAlert);
+        localStorage.setItem('crypto_user_alerts', JSON.stringify(userAlerts));
+
+        // Request browser notification permission if needed
+        if (browserNotif && 'Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        showToast('🔔 Alert set for ' + alertModalAsset + ' ' + condition + ' $' + value, 'success');
+        $('#alert-modal').addClass('hidden');
+        renderSortedTable();
+    });
+
+    $('#alert-remove-btn').on('click', function() {
+        userAlerts = userAlerts.filter(function(a) { return a.asset !== alertModalAsset; });
+        localStorage.setItem('crypto_user_alerts', JSON.stringify(userAlerts));
+        showToast('Alert removed for ' + alertModalAsset, 'success');
+        $('#alert-modal').addClass('hidden');
+        renderSortedTable(); // refresh bell icons
+    });
+
+    // ─── CHECK USER ALERTS AGAINST LIVE DATA ───────────────────────
+    function checkUserAlerts(tickers) {
+        userAlerts.forEach(function(alert) {
+            var ticker = tickers.find(function(t) { return t.asset === alert.asset; });
+            if (!ticker) return;
+            var price = ticker.price || 0;
+            var triggerKey = alert.id + '_' + Math.floor(price);
+            if (triggeredAlerts[triggerKey]) return; // already notified at this price
+
+            var triggered = false;
+            if (alert.condition === 'above' && price >= alert.value) triggered = true;
+            if (alert.condition === 'below' && price <= alert.value && price > 0) triggered = true;
+
+            if (triggered) {
+                triggeredAlerts[triggerKey] = true;
+                var dir = alert.condition === 'above' ? 'above' : 'below';
+                var msg = '🚨 ' + alert.asset + ' is $' + price.toLocaleString() + ' (' + dir + ' $' + alert.value.toLocaleString() + ')';
+                addAlertItem({ severity: 'warning', message: msg, timestamp: Date.now() / 1000 });
+
+                // Browser notification
+                if (alert.browserNotif && 'Notification' in window && Notification.permission === 'granted') {
+                    try {
+                        new Notification('Crypto Alert: ' + alert.asset, {
+                            body: alert.asset + ' is now $' + price.toLocaleString() + ' (' + dir + ' your $' + alert.value.toLocaleString() + ' target)',
+                            icon: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f514.png'
+                        });
+                    } catch(e) {}
+                }
+            }
+        });
+
+        // Clean old triggered keys (keep last 100)
+        var keys = Object.keys(triggeredAlerts);
+        if (keys.length > 100) {
+            var toDelete = keys.slice(0, keys.length - 100);
+            toDelete.forEach(function(k) { delete triggeredAlerts[k]; });
+        }
+    }
+
+    // ─── LIVE DATA POLLING ─────────────────────────────────────────
+    function updateLiveData() {
+        $.ajax({
+            url: '/crypto-risk/live-data',
+            method: 'GET',
+            timeout: 8000,
+            success: function(data) {
+                if (!data.success) return;
+
+                var now = Date.now();
+                var dataTs = data.timestamp || now;
+                var lag = Math.round((now - dataTs) / 1000);
+                $('#ticker-time').text(new Date(dataTs).toLocaleTimeString());
+                $('#ticker-lag').text(lag + 's ago');
+
+                var tickers = data.tickers || [];
+
+                // Render market table (only re-draw if data changed)
+                renderMarketTable(tickers);
+
+                // Check user-defined price alerts
+                checkUserAlerts(tickers);
+
+                // Process engine alerts
+                if (!alertsPaused) {
+                    var newAlerts = data.alerts || {};
+                    Object.values(newAlerts).forEach(function(assetAlerts) {
+                        assetAlerts.forEach(function(a) {
+                            if (a.timestamp > lastAlertTimestamp) {
+                                addAlertItem(a);
+                                lastAlertTimestamp = a.timestamp;
+                            }
+                        });
+                    });
+                }
+            },
+            error: function() {}
+        });
+    }
+
+    function addAlertItem(alert) {
+        var severityColors = { critical: '#ef4444', warning: '#fbbf24', info: '#60a5fa' };
+        var sc = severityColors[alert.severity] || '#a1a1aa';
+        var $alerts = $('#alerts-container');
+        $alerts.find('.text-center.py-4').remove();
+        var ts = alert.timestamp || Date.now() / 1000;
+        var $item = $('<div class="flex items-start gap-2 text-xs p-2 rounded-lg alert-item" style="background-color: ' + sc + '08; color: var(--text-muted);"><span style="color: ' + sc + ';">' + (alert.message.split(' ')[0]) + '</span><span>' + alert.message + '</span><span class="ml-auto text-xs" style="color: var(--text-dim);">' + new Date(ts * 1000).toLocaleTimeString() + '</span></div>');
+        $alerts.prepend($item);
+        var count = $alerts.find('.alert-item').length;
+        $('#alert-count-badge').text(count).show();
+        if (count > 30) $alerts.find('.alert-item:last').remove();
+
+        // Also fire browser notification for critical/warning alerts if permission granted
+        if ((alert.severity === 'critical' || alert.severity === 'warning') && 'Notification' in window && Notification.permission === 'granted') {
+            try {
+                new Notification('Market Alert', { body: alert.message });
+            } catch(e) {}
+        }
+    }
+
+    // Alert controls
+    $('#clear-alerts-btn').on('click', function() {
+        $('#alerts-container').html('<p class="text-xs text-center py-4" style="color: var(--text-dim);">Alerts cleared</p>');
+        $('#alert-count-badge').hide();
+        $.post('/crypto-risk/alerts/clear');
+    });
+
+    $('#toggle-alerts-btn').on('click', function() {
+        alertsPaused = !alertsPaused;
+        $(this).text(alertsPaused ? '▶️ Resume' : '⏸️ Pause');
+        if (alertsPaused) {
+            $(this).css('color', '#fbbf24');
+        } else {
+            $(this).css('color', '');
+        }
+    });
+
+    // Start live polling
+    updateLiveData();
+    livePollInterval = setInterval(updateLiveData, 5000);
+
+    // Cleanup on page unload
+    $(window).on('beforeunload', function() {
+        if (livePollInterval) clearInterval(livePollInterval);
+    });
+
+    // ─── RISK ANALYSIS ─────────────────────────────────────────────
+    $('#analyze-btn').on('click', function() {
+        const btn = $(this);
+        const formData = {};
+        $('#crypto-risk-form').find('input, textarea, select').each(function() {
+            const name = $(this).attr('name');
+            if (name) formData[name] = $(this).val().trim();
+        });
+
+        if (!formData.asset_name || !formData.asset_name.trim()) {
+            showError('error-container', 'Asset name is required');
+            $('#error-container').removeClass('hidden');
+            return;
+        }
+
+        $('#empty-state').addClass('hidden');
+        $('#results-container').addClass('hidden');
+        $('#error-container').addClass('hidden');
+        $('#loading-state').removeClass('hidden');
+
+        btn.prop('disabled', true);
+        btn.find('span').html('<div class="loading-spinner"></div> Analyzing...');
+
+        $.ajax({
+            url: '/crypto-risk/analyze',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            timeout: 60000,
+            success: function(response) {
+                $('#loading-state').addClass('hidden');
+                btn.prop('disabled', false);
+                btn.find('span').html(`<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg> Run Risk Analysis`);
+                if (response.success) renderResults(response);
+                else { showError('error-container', response.error); $('#error-container').removeClass('hidden'); }
+            },
+            error: function(xhr) {
+                $('#loading-state').addClass('hidden');
+                btn.prop('disabled', false);
+                btn.find('span').html(`<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg> Run Risk Analysis`);
+                let msg = 'Network error. Please try again.';
+                try { const r = xhr.responseJSON; if (r?.error) msg = r.error; } catch(e) {}
+                showError('error-container', msg);
+                $('#error-container').removeClass('hidden');
+            }
+        });
+    });
+
+    function renderResults(r) {
+        $('#results-container').removeClass('hidden');
+        $('#result-asset-name').text(r.asset || 'Risk Report');
+        $('#analysis-time').text(r.analysis_time || '');
+        $('#verdict-text').text(r.verdict || '');
+        $('#allocation-text').text(r.recommended_portfolio_allocation || '—');
+        $('#suitability-text').text(r.investment_suitability || '—');
+        $('#disclaimer-text').text(r.disclaimer || '');
+
+        const score = r.overall_risk_score || 0;
+        const cat = r.risk_category || 'Unknown';
+        const riskColors = { 'Low': '#4ade80', 'Moderate': '#fbbf24', 'High': '#fb923c', 'Extreme': '#ef4444' };
+        const rc = riskColors[cat] || '#fbbf24';
+
+        // Risk gauge
+        const gaugeHtml = `
+            <div class="relative" style="width: 200px; height: 120px; overflow: hidden;">
+                <svg width="200" height="120" viewBox="0 0 200 120">
+                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="var(--skeleton-bg)" stroke-width="16" stroke-linecap="round"/>
+                    <path id="risk-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="${rc}" stroke-width="16" stroke-linecap="round"
+                          stroke-dasharray="201" stroke-dashoffset="201" style="transition: stroke-dashoffset 1.5s ease-out;"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pt-4">
+                    <span class="text-3xl font-bold" style="color: ${rc};">${score}</span>
+                    <span class="text-xs" style="color: var(--text-dim);">/ 100 Risk Score</span>
+                </div>
+            </div>
+            <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
+                 style="background-color: ${rc}15; color: ${rc}; border: 1px solid ${rc}30;">
+                <span class="w-2 h-2 rounded-full" style="background-color: ${rc};"></span>
+                ${cat} Risk
+            </div>
+        `;
+        $('#risk-meter-container').html(gaugeHtml);
+        setTimeout(function() {
+            const arc = document.getElementById('risk-arc');
+            if (arc) {
+                const circ = 201;
+                arc.setAttribute('stroke-dashoffset', circ - (score / 100) * circ);
+            }
+        }, 100);
+
+        // Flags
+        const flags = [
+            { title: '🟢 Green Flags', items: r.green_flags || [], color: '#4ade80' },
+            { title: '🔴 Red Flags', items: r.red_flags || [], color: '#ef4444' }
+        ];
+        let flagsHtml = '';
+        flags.forEach(function(f) {
+            flagsHtml += `<div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                <h4 class="text-sm font-semibold mb-2" style="color: ${f.color};">${f.title}</h4>
+                ${f.items.length ? f.items.map(function(i) { return '<div class="flex items-start gap-2 text-xs mb-1" style="color: var(--text-muted);"><span>•</span><span>' + i + '</span></div>'; }).join('') : '<p class="text-xs" style="color: var(--text-dim);">None identified</p>'}
+            </div>`;
+        });
+        $('#flags-container').html(flagsHtml);
+
+        // Risk Grid (3x3)
+        const dims = [
+            { key: 'market_risk', label: 'Market Risk' },
+            { key: 'liquidity_risk', label: 'Liquidity Risk' },
+            { key: 'regulatory_risk', label: 'Regulatory Risk' },
+            { key: 'technology_risk', label: 'Technology Risk' },
+            { key: 'team_risk', label: 'Team Risk' },
+            { key: 'tokenomics_risk', label: 'Tokenomics Risk' },
+            { key: 'smart_contract_risk', label: 'Smart Contract Risk' },
+            { key: 'competition_risk', label: 'Competition Risk' },
+            { key: 'sentiment_risk', label: 'Sentiment Risk' }
+        ];
+        let gridHtml = '';
+        dims.forEach(function(d) {
+            const val = r.risk_scores?.[d.key] || 0;
+            const c = val >= 65 ? '#ef4444' : val >= 40 ? '#fbbf24' : '#4ade80';
+            gridHtml += `<div class="rounded-lg p-3 border animate-entry" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-medium" style="color: var(--text-secondary);">${d.label}</span>
+                    <span class="text-xs font-bold" style="color: ${c};">${val}</span>
+                </div>
+                <div class="score-bar-track" style="height: 5px;">
+                    <div class="score-bar-fill risk-bar-${d.key}" style="background-color: ${c}; width: 0%;"></div>
+                </div>
+                <p class="text-xs mt-1" style="color: var(--text-dim);">${r.risk_explanations?.[d.key] || ''}</p>
+            </div>`;
+        });
+        $('#risk-grid').html(gridHtml);
+        setTimeout(function() {
+            dims.forEach(function(d) {
+                const val = r.risk_scores?.[d.key] || 0;
+                const bar = $(`.risk-bar-${d.key}`);
+                if (bar.length) bar.css({ width: val + '%', transition: 'width 1s ease-out' });
+            });
+        }, 300);
+
+        // Scenarios
+        const sc = r.scenarios || {};
+        const scConfig = [
+            { title: 'Bull Case', text: sc.bull_case, color: '#4ade80', border: 'rgba(74,222,128,0.3)' },
+            { title: 'Base Case', text: sc.base_case, color: '#60a5fa', border: 'rgba(96,165,250,0.3)' },
+            { title: 'Bear Case', text: sc.bear_case, color: '#ef4444', border: 'rgba(239,68,68,0.3)' }
+        ];
+        let scHtml = '';
+        scConfig.forEach(function(s) {
+            scHtml += `<div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: ${s.border};">
+                <h4 class="text-xs font-semibold mb-2" style="color: ${s.color};">${s.title}</h4>
+                <p class="text-xs leading-relaxed" style="color: var(--text-muted);">${s.text || ''}</p>
+            </div>`;
+        });
+        $('#scenarios-grid').html(scHtml);
+
+        // Assessments
+        const assessments = [
+            { title: 'Tokenomics', text: r.tokenomics_assessment },
+            { title: 'Technology', text: r.technology_assessment },
+            { title: 'Market Position', text: r.market_position_assessment }
+        ];
+        let assessHtml = '';
+        assessments.forEach(function(a) {
+            assessHtml += `<div class="rounded-lg p-3" style="background-color: var(--bg-primary);">
+                <p class="text-xs font-medium mb-1" style="color: var(--text-secondary);">${a.title}</p>
+                <p class="text-xs" style="color: var(--text-muted);">${a.text || ''}</p>
+            </div>`;
+        });
+        $('#assessments-content').html(assessHtml);
+
+        // Strategies
+        const strategies = r.risk_mitigation_strategies || [];
+        let stratHtml = '';
+        strategies.forEach(function(s, i) {
+            stratHtml += `<div class="flex items-start gap-2 text-xs">
+                <span class="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color: ${rc}; min-width: 20px;">${i + 1}</span>
+                <span style="color: var(--text-muted);">${s}</span>
+            </div>`;
+        });
+        $('#strategies-list').html(stratHtml);
+    }
+});
+</script>
+{% endblock %}

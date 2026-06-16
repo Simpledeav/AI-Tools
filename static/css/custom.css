@@ -1,0 +1,526 @@
+/* ================================================================== */
+/*  AI Tools Suite — Custom Styles                                    */
+/*  CSS variable theming to prevent flash of wrong theme               */
+/* ================================================================== */
+
+/* ─── CSS Custom Properties (Theme-Aware) ───────────────────────── */
+:root,
+[data-theme="dark"] {
+    --bg-primary: #000000;
+    --bg-secondary: #0a0a0a;
+    --bg-card: #111111;
+    --bg-card-hover: #1a1a1a;
+    --bg-input: #1a1a1a;
+    --bg-surface: #0a0a0a;
+
+    --border-primary: #27272a;
+    --border-hover: #3f3f46;
+
+    --text-primary: #fafafa;
+    --text-secondary: #e4e4e7;
+    --text-muted: #a1a1aa;
+    --text-dim: #52525b;
+
+    --scrollbar-thumb: #27272a;
+    --scrollbar-thumb-hover: #3f3f46;
+
+    --overlay: rgba(0, 0, 0, 0.8);
+    --glow-color: rgba(74, 222, 128, 0.05);
+    --skeleton-bg: #1a1a1a;
+}
+
+[data-theme="light"] {
+    --bg-primary: #ffffff;
+    --bg-secondary: #fafafa;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f5f5f5;
+    --bg-input: #f4f4f5;
+    --bg-surface: #fafafa;
+
+    --border-primary: #e4e4e7;
+    --border-hover: #d4d4d8;
+
+    --text-primary: #18181b;
+    --text-secondary: #27272a;
+    --text-muted: #71717a;
+    --text-dim: #a1a1aa;
+
+    --scrollbar-thumb: #d4d4d8;
+    --scrollbar-thumb-hover: #a1a1aa;
+
+    --overlay: rgba(255, 255, 255, 0.8);
+    --glow-color: rgba(74, 222, 128, 0.05);
+    --skeleton-bg: #e4e4e7;
+}
+
+/* ─── Font Smoothing ────────────────────────────────────────────── */
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ─── Custom Scrollbar ──────────────────────────────────────────── */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 3px;
+    transition: background 0.2s;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+}
+
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* ─── Selection ─────────────────────────────────────────────────── */
+::selection {
+    background-color: rgba(74, 222, 128, 0.2);
+    color: inherit;
+}
+
+/* ─── Sidebar ───────────────────────────────────────────────────── */
+#sidebar {
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-primary);
+}
+
+#sidebar .nav-item {
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+#sidebar .nav-item:hover {
+    transform: translateX(2px);
+}
+
+/* ─── Main Content Transitions ──────────────────────────────────── */
+#main-content {
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Topbar styles use inline CSS variables from base.html */
+
+/* ─── Card Styles ───────────────────────────────────────────────── */
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    border-color: var(--border-hover);
+}
+
+.card-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.card-hover::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #4ade80, transparent);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.card-hover:hover::before {
+    transform: scaleX(1);
+}
+
+/* ─── Tool Card ─────────────────────────────────────────────────── */
+.tool-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] .tool-card:hover {
+    border-color: rgba(74, 222, 128, 0.3);
+    box-shadow: 0 10px 40px rgba(74, 222, 128, 0.05);
+}
+
+[data-theme="light"] .tool-card:hover {
+    border-color: #86efac;
+    box-shadow: 0 10px 40px rgba(74, 222, 128, 0.1);
+}
+
+/* ─── Score Bars ────────────────────────────────────────────────── */
+.score-bar-track {
+    height: 8px;
+    border-radius: 9999px;
+    overflow: hidden;
+    background-color: var(--skeleton-bg);
+}
+
+.score-bar-fill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+}
+
+/* ─── Score Circle ──────────────────────────────────────────────── */
+.score-circle-arc {
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Skeleton Loader ───────────────────────────────────────────── */
+.skeleton {
+    background-color: var(--skeleton-bg);
+    border-radius: 0.375rem;
+    animation: skeletonPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes skeletonPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* ─── Loading Spinner ───────────────────────────────────────────── */
+.loading-spinner {
+    border: 2px solid rgba(74, 222, 128, 0.1);
+    border-top-color: #4ade80;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ─── Animated Progress Bar ─────────────────────────────────────── */
+.progress-bar-animated {
+    background: linear-gradient(90deg, #4ade80 0%, #22c55e 25%, #4ade80 50%, #22c55e 75%, #4ade80 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ─── Input Styles ──────────────────────────────────────────────── */
+.input-field {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+}
+
+.input-field:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.3);
+    border-color: #4ade80;
+}
+
+.input-error {
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.5) !important;
+    border-color: rgba(239, 68, 68, 0.5) !important;
+}
+
+/* ─── Form Styles ───────────────────────────────────────────────── */
+.form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.375rem;
+    color: var(--text-secondary);
+}
+
+/* ─── Accordion Styles ──────────────────────────────────────────── */
+.accordion-trigger {
+    cursor: pointer;
+    user-select: none;
+}
+
+.accordion-trigger svg {
+    transition: transform 0.3s ease;
+}
+
+.accordion-trigger[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.accordion-content[aria-hidden="false"] {
+    max-height: 2000px;
+}
+
+/* ─── Verdict Banner ────────────────────────────────────────────── */
+.verdict-banner {
+    position: relative;
+    overflow: hidden;
+}
+
+.verdict-banner::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03));
+    pointer-events: none;
+}
+
+/* ─── Badge Styles ──────────────────────────────────────────────── */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* ─── Chip Styles ───────────────────────────────────────────────── */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.chip:hover {
+    transform: translateY(-1px);
+}
+
+/* ─── SWOT Grid ────────────────────────────────────────────────── */
+.swot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+    .swot-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ─── Responsive Tables ─────────────────────────────────────────── */
+.responsive-table {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.responsive-table th,
+.responsive-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/* ─── Drag & Drop Upload Zone ───────────────────────────────────── */
+.upload-zone {
+    border: 2px dashed var(--border-primary);
+    border-radius: 0.75rem;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: var(--text-muted);
+}
+
+.upload-zone:hover,
+.upload-zone.dragover {
+    border-color: #4ade80;
+    background: rgba(74, 222, 128, 0.05);
+}
+
+/* ─── Step Progress Indicator ───────────────────────────────────── */
+.step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    background-color: var(--skeleton-bg);
+}
+
+.step-dot.active {
+    width: 28px;
+    border-radius: 9999px;
+    background: #4ade80;
+}
+
+.step-dot.completed {
+    background: #4ade80;
+}
+
+/* ─── Animated Entry ────────────────────────────────────────────── */
+.animate-entry {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: entryFadeIn 0.5s ease-out forwards;
+}
+
+@keyframes entryFadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+
+/* ─── Tooltip ───────────────────────────────────────────────────── */
+.tooltip {
+    position: relative;
+}
+
+.tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: #18181b;
+    color: #fafafa;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+}
+
+.tooltip:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+/* ─── Risk Gauge ────────────────────────────────────────────────── */
+.risk-gauge-track {
+    background: linear-gradient(90deg, #4ade80 0%, #fbbf24 40%, #fb923c 65%, #ef4444 100%);
+    height: 12px;
+    border-radius: 9999px;
+    position: relative;
+}
+
+.risk-gauge-indicator {
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #4ade80;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    transition: left 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Sliding indicator on light theme ──────────────────────────── */
+[data-theme="light"] .risk-gauge-indicator {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* ─── Print Styles ──────────────────────────────────────────────── */
+@media print {
+    #sidebar,
+    #sidebar-overlay,
+    #theme-toggle,
+    .no-print {
+        display: none !important;
+    }
+
+    #main-content {
+        margin-left: 0 !important;
+    }
+
+    body {
+        background: white !important;
+        color: black !important;
+    }
+}
+
+/* ─── Focus Visible ─────────────────────────────────────────────── */
+:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
+}
+
+/* ─── Transition for interactive elements ───────────────────────── */
+a, button, input, select, textarea {
+    transition: all 0.2s ease;
+}
+
+/* ─── Disable text selection on UI elements ─────────────────────── */
+.no-select {
+    user-select: none;
+}
+
+/* ─── Tailwind Dark Mode Compatibility ──────────────────────────── */
+/* These ensure Tailwind's dark: variant works alongside data-theme */
+.dark .hidden-dark,
+[data-theme="dark"] .hidden-dark {
+    display: none !important;
+}
+
+.light .hidden-light,
+[data-theme="light"] .hidden-light {
+    display: none !important;
+}
+
+/* ─── Theme-specific text colors (for content not in Tailwind) ──── */
+.text-theme-primary { color: var(--text-primary); }
+.text-theme-secondary { color: var(--text-secondary); }
+.text-theme-muted { color: var(--text-muted); }
+.bg-theme-primary { background-color: var(--bg-primary); }
+.bg-theme-card { background-color: var(--bg-card); }
+.bg-theme-surface { background-color: var(--bg-secondary); }
+.border-theme { border-color: var(--border-primary); }

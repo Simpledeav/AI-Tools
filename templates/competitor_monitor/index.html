@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% set current_page = 'competitor_monitor' %}
+
+{% block title %}Competitor Monitor — AI Tools Suite{% endblock %}
+{% block page_title %}Competitor Monitor{% endblock %}
+
+{% block content %}
+<div style="background-color: var(--bg-primary); min-height: calc(100vh - 4rem);">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col lg:flex-row gap-0">
+
+            <!-- ─── LEFT: Wizard Form ─────────────────────────────── -->
+            <div class="w-full lg:w-2/5 border-r" style="border-color: var(--border-primary);">
+
+                <div class="p-4 md:p-5 border-b" style="border-color: var(--border-primary);">
+                    <h2 class="text-lg font-semibold" style="color: var(--text-primary);">Competitive Analysis</h2>
+                    <p class="text-sm mt-1" style="color: var(--text-muted);">Enter your company and competitors</p>
+                    <!-- Step Indicator -->
+                    <div class="flex items-center gap-2 mt-4">
+                        <div id="ws-dot-1" class="step-dot active" style="width:28px;border-radius:9999px;background:#4ade80;"></div>
+                        <div class="flex-1 h-0.5 rounded" id="ws-line-1" style="background-color:var(--skeleton-bg);"></div>
+                        <div id="ws-dot-2" class="step-dot" style="width:10px;border-radius:50%;"></div>
+                        <div class="flex-1 h-0.5 rounded" id="ws-line-2" style="background-color:var(--skeleton-bg);"></div>
+                        <div id="ws-dot-3" class="step-dot" style="width:10px;border-radius:50%;"></div>
+                    </div>
+                    <p class="text-xs mt-2" id="ws-step-label" style="color: var(--text-dim);">Step 1: My Company</p>
+                </div>
+
+                <form id="competitor-form" class="p-4 md:p-5 space-y-3">
+                    <!-- Step 1: My Company -->
+                    <div class="ws-step" data-step="1">
+                        <div class="form-group">
+                            <label class="form-label">Company Name <span style="color:#ef4444">*</span></label>
+                            <input type="text" name="my_company_name" placeholder="e.g., Acme Inc"
+                                   class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Website</label>
+                            <input type="url" name="my_company_website" placeholder="https://acme.com"
+                                   class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Industry</label>
+                            <input type="text" name="my_company_industry" placeholder="e.g., SaaS"
+                                   class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea name="my_company_description" rows="2" placeholder="What does your company do?"
+                                      class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="form-group">
+                                <label class="form-label">Target Market</label>
+                                <input type="text" name="my_company_target_market" placeholder="e.g., SMB"
+                                       class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Pricing Model</label>
+                                <input type="text" name="my_company_pricing_model" placeholder="e.g., Subscription"
+                                       class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Key Features (comma-separated)</label>
+                            <input type="text" name="my_company_key_features" placeholder="Feature A, Feature B, Feature C"
+                                   class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Competitors -->
+                    <div class="ws-step hidden" data-step="2">
+                        <p class="text-xs mb-3" style="color: var(--text-dim);">Add up to 5 competitors</p>
+                        <div id="competitors-list" class="space-y-2">
+                            {% for i in range(1, 4) %}
+                            <div class="competitor-entry rounded-lg p-3 border" style="border-color: var(--border-primary); background-color: var(--bg-primary);">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" name="comp_name_{{i}}" placeholder="Competitor {{i}} name"
+                                           class="input-field rounded-lg px-3 py-1.5 text-xs">
+                                    <input type="text" name="comp_website_{{i}}" placeholder="Website (optional)"
+                                           class="input-field rounded-lg px-3 py-1.5 text-xs">
+                                </div>
+                                <textarea name="comp_desc_{{i}}" rows="1" placeholder="Brief description (optional)"
+                                          class="w-full input-field rounded-lg px-3 py-1.5 text-xs mt-2 resize-none"></textarea>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="button" id="add-competitor-btn"
+                                class="mt-2 w-full py-2 rounded-lg text-xs font-medium transition-colors border"
+                                style="color: var(--text-muted); border-color: var(--border-primary); background-color: var(--bg-card);">
+                            + Add Competitor
+                        </button>
+                        <p class="text-xs mt-1" id="comp-count" style="color: var(--text-dim);">3 competitors added</p>
+                    </div>
+
+                    <!-- Step 3: Settings -->
+                    <div class="ws-step hidden" data-step="3">
+                        <div class="form-group">
+                            <label class="form-label">Analysis Focus</label>
+                            <select name="analysis_focus" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                                <option value="Full">Full Analysis</option>
+                                <option value="Features">Features Focus</option>
+                                <option value="Pricing">Pricing Focus</option>
+                                <option value="Market Position">Market Position Focus</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Comparison Dimensions</label>
+                            <div class="space-y-1.5 text-sm" id="dimensions-list">
+                                {% for dim in ['Price', 'Features', 'UX', 'Support', 'Market Share', 'Innovation'] %}
+                                <label class="flex items-center gap-2 cursor-pointer" style="color: var(--text-secondary);">
+                                    <input type="checkbox" name="dimensions" value="{{ dim }}" checked
+                                           class="rounded border-slate-600 text-primary-500 focus:ring-primary-500">
+                                    {{ dim }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border-primary);">
+                        <button type="button" id="ws-prev" class="hidden px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                                style="color: var(--text-muted); background-color: var(--bg-card);">← Back</button>
+                        <button type="button" id="ws-next"
+                                class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white" style="background-color: #4ade80;">Next →</button>
+                        <button type="button" id="ws-analyze"
+                                class="hidden px-5 py-2.5 rounded-lg text-sm font-semibold text-white" style="background-color: #22c55e;">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                                Run Analysis
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ─── RIGHT: Results ────────────────────────────────── -->
+            <div class="w-full lg:w-3/5 p-4 md:p-5 overflow-y-auto space-y-4"
+                 style="max-height: calc(100vh - 4rem);">
+
+                <div id="cm-empty" class="flex flex-col items-center justify-center py-20 text-center">
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center mb-6" style="background-color: var(--bg-card);">
+                        <svg class="w-10 h-10" style="color: var(--text-dim);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2" style="color: var(--text-primary);">Competitive Analysis</h3>
+                    <p class="text-sm max-w-sm" style="color: var(--text-muted);">Enter your company details and competitors to generate a comprehensive competitive landscape report.</p>
+                </div>
+
+                <div id="cm-loading" class="hidden text-center py-12">
+                    <div class="animate-spin rounded-full h-12 w-12 border-2 border-primary-400 border-t-transparent mx-auto"></div>
+                    <p class="mt-4 text-sm" style="color: var(--text-muted);">Analyzing competitive landscape...</p>
+                    <div class="mt-6 w-64 mx-auto h-1.5 rounded-full overflow-hidden" style="background-color: var(--skeleton-bg);">
+                        <div class="h-full rounded-full progress-bar-animated" style="width:60%;"></div>
+                    </div>
+                </div>
+
+                <div id="cm-error" class="hidden"></div>
+
+                <div id="cm-results" class="hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold" style="color: var(--text-primary);" id="cm-company-name"></h2>
+                        <span class="text-xs" style="color: var(--text-dim);" id="cm-date"></span>
+                    </div>
+
+                    <!-- Summary Stats -->
+                    <div class="grid grid-cols-4 gap-2" id="cm-stats"></div>
+
+                    <!-- Market Overview -->
+                    <div class="rounded-xl border p-4 text-sm" style="background-color: var(--bg-card); border-color: var(--border-primary); color: var(--text-secondary);">
+                        <span id="cm-overview"></span>
+                    </div>
+
+                    <!-- Profile Cards -->
+                    <div>
+                        <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">Competitor Profiles</h3>
+                        <div id="cm-profiles" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Advantages / Disadvantages -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: rgba(74,222,128,0.3);">
+                            <h4 class="text-xs font-semibold mb-2" style="color: #4ade80;">✅ My Advantages</h4>
+                            <div id="cm-advantages" class="space-y-1"></div>
+                        </div>
+                        <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: rgba(239,68,68,0.3);">
+                            <h4 class="text-xs font-semibold mb-2" style="color: #ef4444;">⚠️ My Disadvantages</h4>
+                            <div id="cm-disadvantages" class="space-y-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- Market Gaps -->
+                    <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: rgba(96,165,250,0.3);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: #60a5fa;">🚀 Market Gaps</h4>
+                        <div id="cm-gaps" class="space-y-1"></div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">Strategic Recommendations</h3>
+                        <div id="cm-recommendations" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Urgent Actions -->
+                    <div class="rounded-xl p-4 border" style="background-color: rgba(239,68,68,0.03); border-color: rgba(239,68,68,0.2);">
+                        <h4 class="text-xs font-semibold mb-2" style="color: #ef4444;">🔴 Urgent Actions</h4>
+                        <div id="cm-urgent" class="space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // ─── Wizard Step Logic ─────────────────────────────────────────
+    let wsStep = 1;
+    const wsTotal = 3;
+    let compCount = 3;
+
+    function showWSStep(s) {
+        $('.ws-step').addClass('hidden');
+        $(`.ws-step[data-step="${s}"]`).removeClass('hidden');
+        for (let i = 1; i <= wsTotal; i++) {
+            const dot = $(`#ws-dot-${i}`);
+            const isPast = i < s;
+            const isActive = i === s;
+            if (isPast) {
+                dot.css({ width: '10px', borderRadius: '50%', backgroundColor: '#4ade80' });
+            } else if (isActive) {
+                dot.css({ width: '28px', borderRadius: '9999px', backgroundColor: '#4ade80' });
+            } else {
+                dot.css({ width: '10px', borderRadius: '50%', backgroundColor: 'transparent', border: '2px solid var(--text-dim)', boxSizing: 'border-box' });
+            }
+            if (i < wsTotal) { $(`#ws-line-${i}`).css('backgroundColor', i < s ? '#4ade80' : ''); }
+        }
+        $('#ws-prev').toggleClass('hidden', s === 1);
+        $('#ws-next').toggleClass('hidden', s === wsTotal);
+        $('#ws-analyze').toggleClass('hidden', s !== wsTotal);
+        const labels = ['My Company', 'Competitors', 'Settings'];
+        $('#ws-step-label').text(`Step ${s} of ${wsTotal}: ${labels[s - 1]}`);
+    }
+
+    $('#ws-next').on('click', function() { if (wsStep < wsTotal) { wsStep++; showWSStep(wsStep); } });
+    $('#ws-prev').on('click', function() { if (wsStep > 1) { wsStep--; showWSStep(wsStep); } });
+
+    // Add competitor dynamically
+    $('#add-competitor-btn').on('click', function() {
+        if (compCount >= 5) { showToast('Maximum 5 competitors', 'warning'); return; }
+        compCount++;
+        const entry = `
+            <div class="competitor-entry rounded-lg p-3 border" style="border-color: var(--border-primary); background-color: var(--bg-primary);">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" name="comp_name_${compCount}" placeholder="Competitor ${compCount} name"
+                           class="input-field rounded-lg px-3 py-1.5 text-xs">
+                    <input type="text" name="comp_website_${compCount}" placeholder="Website"
+                           class="input-field rounded-lg px-3 py-1.5 text-xs">
+                </div>
+                <textarea name="comp_desc_${compCount}" rows="1" placeholder="Description"
+                          class="w-full input-field rounded-lg px-3 py-1.5 text-xs mt-2 resize-none"></textarea>
+            </div>`;
+        $('#competitors-list').append(entry);
+        $('#comp-count').text(`${compCount} competitors added`);
+        if (compCount >= 5) $('#add-competitor-btn').prop('disabled', true).css('opacity', '0.5');
+    });
+
+    // ─── Analyze ────────────────────────────────────────────────────
+    $('#ws-analyze').on('click', function() {
+        const name = $('input[name="my_company_name"]').val().trim();
+        if (!name) { showToast('Company name is required', 'error'); return; }
+
+        // Collect competitors
+        const competitors = [];
+        for (let i = 1; i <= compCount; i++) {
+            const cname = $(`input[name="comp_name_${i}"]`).val().trim();
+            if (cname) {
+                competitors.push({
+                    name: cname,
+                    website: $(`input[name="comp_website_${i}"]`).val().trim(),
+                    description: $(`textarea[name="comp_desc_${i}"]`).val().trim()
+                });
+            }
+        }
+        if (competitors.length === 0) { showToast('Add at least one competitor', 'error'); return; }
+
+        // Collect dimensions
+        const dims = [];
+        $('input[name="dimensions"]:checked').each(function() { dims.push($(this).val()); });
+
+        const payload = {
+            my_company: {
+                name: name,
+                website: $('input[name="my_company_website"]').val().trim(),
+                industry: $('input[name="my_company_industry"]').val().trim(),
+                description: $('textarea[name="my_company_description"]').val().trim(),
+                target_market: $('input[name="my_company_target_market"]').val().trim(),
+                key_features: $('input[name="my_company_key_features"]').val().trim(),
+                pricing_model: $('input[name="my_company_pricing_model"]').val().trim()
+            },
+            competitors: competitors,
+            comparison_dimensions: dims,
+            analysis_focus: $('select[name="analysis_focus"]').val()
+        };
+
+        $('#cm-empty').addClass('hidden');
+        $('#cm-results').addClass('hidden');
+        $('#cm-error').addClass('hidden');
+        $('#cm-loading').removeClass('hidden');
+        const btn = $(this).prop('disabled', true);
+        btn.find('span').html('<div class="loading-spinner"></div> Analyzing...');
+
+        $.ajax({
+            url: '/competitor-monitor/analyze',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(payload),
+            timeout: 60000,
+            success: function(r) {
+                $('#cm-loading').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg> Run Analysis`);
+                if (r.success) renderCM(r);
+                else { showError('cm-error', r.error); $('#cm-error').removeClass('hidden'); }
+            },
+            error: function(xhr) {
+                $('#cm-loading').addClass('hidden');                btn.prop('disabled', false).find('span').html(`
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg> Run Analysis`);
+                let msg = 'Network error';
+                try { const r = xhr.responseJSON; if (r?.error) msg = r.error; } catch(e) {}
+                showError('cm-error', msg); $('#cm-error').removeClass('hidden');
+            }
+        });
+    });
+
+    function renderCM(r) {
+        $('#cm-results').removeClass('hidden');
+        $('#cm-company-name').text(r.my_company || 'Report');
+        $('#cm-date').text(r.analysis_date || '');
+        $('#cm-overview').text(r.market_overview || '');
+
+        // Stats
+        const positionColors = { 'Leader': '#4ade80', 'Challenger': '#60a5fa', 'Follower': '#fbbf24', 'Niche': '#fb923c', 'Emerging': '#a1a1aa' };
+        const pc = positionColors[r.overall_competitive_position] || '#a1a1aa';
+        $('#cm-stats').html(`
+            <div class="text-center p-3 rounded-lg" style="background-color: var(--bg-card);">
+                <p class="text-lg font-bold" style="color: #4ade80;">${r.competitors_analyzed}</p>
+                <p class="text-xs" style="color: var(--text-dim);">Competitors</p>
+            </div>
+            <div class="text-center p-3 rounded-lg" style="background-color: var(--bg-card);">
+                <p class="text-lg font-bold" style="color: ${pc};">${r.overall_competitive_position}</p>
+                <p class="text-xs" style="color: var(--text-dim);">Position</p>
+            </div>
+            <div class="text-center p-3 rounded-lg" style="background-color: var(--bg-card);">
+                <p class="text-lg font-bold" style="color: #60a5fa;">${(r.market_gaps || []).length}</p>
+                <p class="text-xs" style="color: var(--text-dim);">Gaps</p>
+            </div>
+            <div class="text-center p-3 rounded-lg" style="background-color: var(--bg-card);">
+                <p class="text-lg font-bold" style="color: #ef4444;">${(r.urgent_actions || []).length}</p>
+                <p class="text-xs" style="color: var(--text-dim);">Urgent</p>
+            </div>
+        `);
+
+        // Profiles
+        const threatColors = { 'Critical': '#ef4444', 'High': '#fb923c', 'Medium': '#fbbf24', 'Low': '#4ade80' };
+        let pHtml = '';
+        (r.competitor_profiles || []).forEach(function(p) {
+            const tc = threatColors[p.threat_level] || '#a1a1aa';
+            pHtml += `
+                <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-semibold" style="color: var(--text-primary);">${p.name}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full" style="background-color: ${tc}15; color: ${tc}; border: 1px solid ${tc}30;">${p.threat_level}</span>
+                    </div>
+                    <p class="text-xs mb-2" style="color: var(--text-dim);">${p.tagline || ''}</p>
+                    <div class="grid grid-cols-2 gap-1 text-xs">
+                        <div><span style="color: var(--text-dim);">Share:</span> <span style="color: var(--text-secondary);">${p.estimated_market_share}</span></div>
+                        <div><span style="color: var(--text-dim);">Pricing:</span> <span style="color: var(--text-secondary);">${p.pricing_model}</span></div>
+                    </div>
+                    ${(p.key_strengths || []).length > 0 ? '<div class="mt-2"><p class="text-xs font-medium" style="color: #4ade80;">Strengths</p>' + p.key_strengths.slice(0, 2).map(s => `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span>•</span>${s}</div>`).join('') + '</div>' : ''}
+                </div>`;
+        });
+        $('#cm-profiles').html(pHtml);
+
+        // Advantages / Disadvantages
+        $('#cm-advantages').html((r.my_advantages || []).map(a => `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span style="color:#4ade80;">✓</span>${a}</div>`).join(''));
+        $('#cm-disadvantages').html((r.my_disadvantages || []).map(d => `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span style="color:#ef4444;">✗</span>${d}</div>`).join(''));
+        $('#cm-gaps').html((r.market_gaps || []).map(g => `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span>🚀</span>${g}</div>`).join(''));
+
+        // Recommendations + Urgent
+        $('#cm-recommendations').html((r.strategic_recommendations || []).map((rec, i) =>
+            `<div class="flex items-start gap-2 text-xs"><span class="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color:#4ade80;min-width:20px;">${i+1}</span><span style="color: var(--text-muted);">${rec}</span></div>`
+        ).join(''));
+        $('#cm-urgent').html((r.urgent_actions || []).map(a => `<div class="flex items-start gap-2 text-xs" style="color: #fca5a5;"><span>🔴</span><span>${a}</span></div>`).join(''));
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% set current_page = 'pitch_analyzer' %}
+{% block title %}Pitch Analyzer — AI Tools Suite{% endblock %}
+{% block page_title %}Pitch Analyzer{% endblock %}
+
+{% block content %}
+<div style="background-color: var(--bg-primary); min-height: calc(100vh - 4rem);">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col lg:flex-row gap-0">
+            <!-- Left: Form -->
+            <div class="w-full lg:w-2/5 border-r" style="border-color: var(--border-primary);">
+                <div class="p-4 md:p-5 border-b" style="border-color: var(--border-primary);">
+                    <h2 class="text-lg font-semibold" style="color: var(--text-primary);">Pitch Deck Analyzer</h2>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Evaluate your pitch across 6 dimensions</p>
+                </div>
+                <form id="pitch-form" class="p-4 md:p-5 space-y-3">
+                    <div class="form-group">
+                        <label class="form-label">Company Name <span style="color:#ef4444">*</span></label>
+                        <input type="text" name="company_name" placeholder="e.g., Acme AI" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Problem <span style="color:#ef4444">*</span></label>
+                        <textarea name="problem" rows="3" placeholder="Describe the problem you're solving..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Solution</label>
+                        <textarea name="solution" rows="3" placeholder="Describe your solution..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Market Size</label>
+                        <textarea name="market_size" rows="2" placeholder="TAM, SAM, SOM, growth rate..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Business Model</label>
+                        <textarea name="business_model" rows="2" placeholder="Revenue model, pricing, unit economics..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Traction</label>
+                        <textarea name="traction" rows="2" placeholder="Revenue, users, growth metrics..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Team</label>
+                        <textarea name="team" rows="2" placeholder="Founders, experience, background..." class="w-full input-field rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="form-group">
+                            <label class="form-label">Ask Amount</label>
+                            <input type="text" name="ask_amount" placeholder="e.g., $2M" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Competitors</label>
+                            <input type="text" name="competitors" placeholder="Competitor A, B, C" class="w-full input-field rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                    <button type="button" id="analyze-btn" class="w-full py-3 rounded-xl text-sm font-semibold text-white transition-all duration-200" style="background-color: #4ade80;">
+                        <span class="flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Analyze Pitch
+                        </span>
+                    </button>
+                </form>
+            </div>
+            <!-- Right: Results -->
+            <div class="w-full lg:w-3/5 p-4 md:p-5 space-y-4" style="max-height: calc(100vh - 4rem); overflow-y: auto;">
+                <div id="pa-empty" class="flex flex-col items-center justify-center py-20 text-center">
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center mb-6" style="background-color: var(--bg-card);">
+                        <svg class="w-10 h-10" style="color: var(--text-dim);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2" style="color: var(--text-primary);">Pitch Deck Analysis</h3>
+                    <p class="text-sm max-w-sm" style="color: var(--text-muted);">Enter your pitch details to get scored across 6 dimensions with actionable feedback.</p>
+                </div>
+                <div id="pa-loading" class="hidden text-center py-12">
+                    <div class="animate-spin rounded-full h-12 w-12 border-2 border-primary-400 border-t-transparent mx-auto"></div>
+                    <p class="mt-4 text-sm" style="color: var(--text-muted);">Analyzing pitch...</p>
+                </div>
+                <div id="pa-error" class="hidden"></div>
+                <div id="pa-results" class="hidden space-y-4">
+                    <div class="flex items-center gap-4">
+                        <div class="relative w-24 h-24 flex-shrink-0">
+                            <svg class="w-24 h-24 transform -rotate-90" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--skeleton-bg)" stroke-width="8"/>
+                                <circle id="pitch-ring" cx="60" cy="60" r="52" fill="none" stroke="#4ade80" stroke-width="8" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="pitch-score" class="text-2xl font-bold" style="color: var(--text-primary);">0</span>
+                                <span id="pitch-grade" class="text-xs font-semibold" style="color: #4ade80;">-</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold" style="color: var(--text-primary);" id="pitch-company"></h2>
+                            <span id="pitch-rating" class="text-xs px-3 py-1 rounded-full" style="background-color: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.2);"></span>
+                        </div>
+                    </div>
+                    <div id="dimension-bars" class="space-y-2 rounded-xl border p-4" style="background-color: var(--bg-card); border-color: var(--border-primary);"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: rgba(74,222,128,0.3);"><h4 class="text-xs font-semibold mb-2" style="color: #4ade80;">✅ Strengths</h4><div id="pitch-strengths" class="space-y-1"></div></div>
+                        <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: rgba(239,68,68,0.3);"><h4 class="text-xs font-semibold mb-2" style="color: #ef4444;">⚠️ Weaknesses</h4><div id="pitch-weaknesses" class="space-y-1"></div></div>
+                    </div>
+                    <div class="rounded-xl p-4 border" style="background-color: var(--bg-card); border-color: var(--border-primary);">
+                        <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">❓ Key Investor Questions</h3>
+                        <div id="pitch-questions" class="space-y-2"></div>
+                    </div>
+                    <div class="rounded-xl p-4 border" style="background-color: rgba(96,165,250,0.03); border-color: rgba(96,165,250,0.2);">
+                        <h3 class="text-sm font-semibold mb-3" style="color: #60a5fa;">📋 Recommendations</h3>
+                        <div id="pitch-recs" class="space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#analyze-btn').on('click', function() {
+        const data = {};
+        $('#pitch-form')
+            .find('input, textarea, select')
+            .each(function() {
+                const name = $(this).attr('name');
+                if (name) data[name] = $(this).val().trim();
+            });
+
+        if (!data.company_name && !data.problem) {
+            showToast('Enter at least a company name or problem', 'error');
+            return;
+        }
+
+        const btn = $(this);
+        $('#pa-empty, #pa-results, #pa-error').addClass('hidden');
+        $('#pa-loading').removeClass('hidden');
+        btn.prop('disabled', true).find('span').html('<div class="loading-spinner"></div> Analyzing...');
+
+        $.ajax({
+            url: '/pitch-analyzer/analyze',
+            method: 'POST', contentType: 'application/json',
+            data: JSON.stringify(data), timeout: 15000,
+            success: function(r) {
+                $('#pa-loading').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Analyze Pitch`);
+                if (r.success) renderPitch(r);
+                else { showError('pa-error', r.error); $('#pa-error').removeClass('hidden'); }
+            },
+            error: function(xhr) {
+                $('#pa-loading').addClass('hidden');
+                btn.prop('disabled', false).find('span').html(`<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Analyze Pitch`);
+                let msg = 'Network error';
+                try { const r = xhr.responseJSON; if (r?.error) msg = r.error; } catch(e) {}
+                showError('pa-error', msg); $('#pa-error').removeClass('hidden');
+            }
+        });
+    });
+
+    function renderPitch(r) {
+        $('#pa-results').removeClass('hidden');
+        $('#pitch-company').text(r.company_name || 'Pitch');
+
+        const score = r.overall_score || 0;
+        const grade = r.grade || { letter: '-', label: '' };
+        const circum = 326.7;
+        $('#pitch-score').text(score);
+        $('#pitch-grade').text(grade.letter).css('color', grade.color);
+        $('#pitch-ring').css('stroke', grade.color).css('stroke-dashoffset', circum - (score / 100) * circum);
+        $('#pitch-rating').text(r.investment_rating || 'N/A').css({ color: grade.color, borderColor: grade.color + '40', backgroundColor: grade.color + '15' });
+
+        const dims = r.dimension_scores || {};
+        let barsHtml = '';
+        Object.entries(dims).forEach(([name, s]) => {
+            const c = s >= 70 ? '#4ade80' : s >= 50 ? '#fbbf24' : '#ef4444';
+            barsHtml += `<div><div class="flex justify-between text-xs mb-1"><span style="color: var(--text-secondary);">${name}</span><span style="color: ${c};">${s}/100</span></div><div class="h-2 rounded-full overflow-hidden" style="background-color: var(--skeleton-bg);"><div class="h-full rounded-full transition-all duration-700" style="width:${s}%; background-color: ${c};"></div></div></div>`;
+        });
+        $('#dimension-bars').html(barsHtml);
+
+        $('#pitch-strengths').html((r.strengths || []).map(s => `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span style="color:#4ade80;">✓</span>${s}</div>`).join('') || '<p class="text-xs" style="color: var(--text-dim);">No strengths identified</p>');
+        $('#pitch-weaknesses').html((r.weaknesses || []).map(w => `<div class="text-xs flex items-start gap-1" style="color: var(--text-muted);"><span style="color:#ef4444;">✗</span>${w}</div>`).join('') || '<p class="text-xs" style="color: var(--text-dim);">No weaknesses identified</p>');
+        $('#pitch-questions').html((r.key_questions || []).map((q, i) => `<div class="flex items-start gap-2 text-xs p-2 rounded-lg" style="background-color: var(--skeleton-bg); color: var(--text-muted);"><span class="font-bold" style="color:#fbbf24;">Q${i+1}</span><span>${q}</span></div>`).join(''));
+        $('#pitch-recs').html((r.recommendations || []).map((rec, i) => `<div class="flex items-start gap-2 text-xs" style="color: var(--text-muted);"><span class="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background-color:#4ade80;min-width:20px;">${i+1}</span><span>${rec}</span></div>`).join(''));
+    }
+});
+</script>
+{% endblock %}
